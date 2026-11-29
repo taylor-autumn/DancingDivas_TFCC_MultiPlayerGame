@@ -25,6 +25,7 @@ public class turnManager : MonoBehaviour
         {
             Debug.LogError("More than one instance of turnManager found!");
             Destroy(this);
+            return;
         }
 
         instance = this;
@@ -37,6 +38,8 @@ public class turnManager : MonoBehaviour
         //turn = turns.waiting; //WE WILL WAIT A FEW SECONDS IN THE BEGINNING BEFORE STARTING
 
         turn = turns.player1Record; //FOR TESTING PURPOSES, START DIRECTLY WITH PLAYER 1 RESPOND
+
+        StartCurrentTurn();
     }
 
     // Update is called once per frame
