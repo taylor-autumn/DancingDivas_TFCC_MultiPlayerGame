@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using System;
+using UnityEngine.UI;
 
 //CHARS WHOLE RHYTHM SCRIPT
 public class rhythmSystem : MonoBehaviour
@@ -32,8 +33,24 @@ public class rhythmSystem : MonoBehaviour
 
 
 
+
     private float beatTimer = 0f;
     private bool pendingFirstBeat;
+    [SerializeField] private float successRecordTimeRange = 0.15f; // Time range for successful beat recording
+    [SerializeField] private bool[] recordAttempted = new bool[8];
+
+    [SerializeField] private float successRespondTimeRange = 0.15f; // Time range for successful beat replay
+    [SerializeField] private bool[] respondAttempted = new bool[8];
+
+
+
+    [Header("Beat Indicator")]
+    [SerializeField] private RectTransform beatBar;
+    [SerializeField] private RectTransform beatIndicator;
+    //[SerializeField] private RectTransform deadZone;
+
+    [SerializeField] private Image[] beatImages;
+    [SerializeField] private RectTransform beatEndPoint;
 
 
 
@@ -42,6 +59,7 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private AudioClip beatTic;
     [SerializeField] private AudioClip beatTac;
     [SerializeField] private AudioClip beatReplay;
+    [SerializeField] private AudioClip successRespondSound;
 
 
 
@@ -64,6 +82,7 @@ public class rhythmSystem : MonoBehaviour
     void Update()
     {
 
+
         //Timer every beat
         beatTimer += Time.deltaTime;
 
@@ -75,6 +94,7 @@ public class rhythmSystem : MonoBehaviour
 
             //update the burrent beat index (+1 everytime, back to 0 if end)
             BeatsCounting();
+
 
             //if is the first beat, clear the map for the next round
             if (currentBeatIndex == 0)
@@ -91,6 +111,28 @@ public class rhythmSystem : MonoBehaviour
 
 
         }
+
+
+        //Update the beat indicator position based on the current beat and timer
+        switch (turnManager.instance.turn)
+        {
+            case turnManager.turns.player1Record:
+                ShowBeatsMap(player1BeatsMap);
+                break;
+
+            case turnManager.turns.player2Record:
+                ShowBeatsMap(player2BeatsMap);
+                break;
+
+            case turnManager.turns.player1Respond:
+            case turnManager.turns.player2Respond:
+                ShowBeatsMap(targetBeatsMap);
+                break;
+        }
+
+        UpdateBeatIndicator();
+
+
 
     }
 
@@ -113,6 +155,32 @@ public class rhythmSystem : MonoBehaviour
 
     }
 
+    private void UpdateBeatIndicator()
+    {
+        Vector3 startPosition =
+            beatImages[currentBeatIndex].rectTransform.position;
+
+        Vector3 endPosition;
+
+        if (currentBeatIndex + 1 < beatImages.Length)
+        {
+            endPosition =
+                beatImages[currentBeatIndex + 1].rectTransform.position;
+        }
+        else
+        {
+            endPosition = beatEndPoint.position;
+        }
+
+        float progress = beatTimer / beatInterval;
+
+        beatIndicator.position =
+            Vector3.Lerp(startPosition, endPosition, progress);
+    }
+
+
+
+    //When player press
     public void OnInteract(InputValue input)
     {
         if (!input.isPressed)
@@ -123,11 +191,11 @@ public class rhythmSystem : MonoBehaviour
         if (turnManager.instance.turn == turnManager.turns.player1Record)
         {
             RecordBeat(player1BeatsMap);
-            audioSource.PlayOneShot(beatReplay);
+            //audioSource.PlayOneShot(beatReplay);
         }
         else if (turnManager.instance.turn == turnManager.turns.player2Record)
         {
-            audioSource.PlayOneShot(beatReplay);
+            //audioSource.PlayOneShot(beatReplay);
             RecordBeat(player2BeatsMap);
         }
         else
@@ -135,34 +203,45 @@ public class rhythmSystem : MonoBehaviour
             
         }
 
+        if (turnManager.instance.turn == turnManager.turns.player1Respond)
+        {
+            RespondBeatsMap(player2BeatsMap);
+
+        }
+        if (turnManager.instance.turn == turnManager.turns.player2Respond)
+        {
+            RespondBeatsMap(player1BeatsMap);
+        }
 
     }
 
 
     void RecordBeat(bool[] playerBeatMap)
     {
+        int index = currentBeatIndex;
+        float timeError = beatTimer;
 
+        if (beatTimer >= beatInterval / 2)
+        {
+            index++;
+            timeError = beatInterval - beatTimer;
 
-        if (pendingFirstBeat)
-        {
-            pendingFirstBeat = false;
         }
-        if (beatTimer < beatInterval / 2)
-        {
-            playerBeatMap[currentBeatIndex] = true;
-        }
-        else if (beatTimer >= beatInterval / 2)
-        {
-            if (currentBeatIndex + 1 < playerBeatMap.Length)
-            {
-                playerBeatMap[currentBeatIndex + 1] = true;
-            }
-            else
-            {
-                pendingFirstBeat = true;
-            }
-                
-        }
+
+        if (index >= playerBeatMap.Length)
+            return;
+
+        if (recordAttempted[index])
+            return;
+
+        recordAttempted[index] = true;
+
+        if (timeError > successRecordTimeRange)
+            return;
+
+        playerBeatMap[index] = true;
+        audioSource.PlayOneShot(beatReplay);
+
 
     }
 
@@ -177,15 +256,55 @@ public class rhythmSystem : MonoBehaviour
 
     }
 
+    void RespondBeatsMap(bool[] playerBeatMap)
+    {
+        int index = currentBeatIndex;
+        float timeError = beatTimer;
+
+        if (beatTimer >= beatInterval / 2)
+        {
+            index++;
+            timeError = beatInterval - beatTimer;
+
+        }
+
+
+
+
+        if (index >= playerBeatMap.Length)
+            return;
+
+        if(!playerBeatMap[index])
+            return;
+
+
+
+        if (respondAttempted[index])
+            return;
+
+        respondAttempted[index] = true;
+
+        if (timeError > successRespondTimeRange)
+            return;
+
+
+        //Successful response
+        audioSource.PlayOneShot(successRespondSound);
+
+    }
+
+
     public void StartRecording(turnManager.turns turn)
     {
         if (turn == turnManager.turns.player1Record)
         {
             ClearBeatsMap(player1BeatsMap);
+            Array.Clear(recordAttempted, 0, recordAttempted.Length);
         }
         else if (turn == turnManager.turns.player2Record)
         {
             ClearBeatsMap(player2BeatsMap);
+            Array.Clear(recordAttempted, 0, recordAttempted.Length);
         }
 
     }
@@ -195,10 +314,12 @@ public class rhythmSystem : MonoBehaviour
         if (turn == turnManager.turns.player1Respond)
         {
             targetBeatsMap = player2BeatsMap;
+            Array.Clear(respondAttempted, 0, respondAttempted.Length);
         }
         else if (turn == turnManager.turns.player2Respond)
         {
             targetBeatsMap = player1BeatsMap;
+            Array.Clear(respondAttempted, 0, respondAttempted.Length);
         }
 
     }
@@ -208,6 +329,15 @@ public class rhythmSystem : MonoBehaviour
     void ClearBeatsMap(bool[] playerBeatMap)
     {
         Array.Clear(playerBeatMap, 0, playerBeatMap.Length);
+    }
+
+
+    void ShowBeatsMap(bool[] playerBeatMap)
+    {
+        for (int i = 0; i < playerBeatMap.Length; i++)
+        {
+            beatImages[i].enabled = playerBeatMap[i];
+        }
     }
 
 
