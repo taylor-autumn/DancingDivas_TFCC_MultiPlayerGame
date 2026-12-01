@@ -58,21 +58,21 @@ public class characterDanceAnimation : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.LeftShift))
         {
             //player 1 going
-            dance(1);
+            dance("player1");
         }
 
         if (Input.GetKeyDown(KeyCode.RightShift))
         {
             //playerr 2 going
-            dance(2);
+            dance("player2");
         }
 
     }
 
-    public void dance(int playerNum)
+    public void dance(string player)
     {
-        print("player " +  playerNum + " is dancing now");
-        if (playerNum == 1)
+        //print("player " +  player + " is dancing now");
+        if (player == "player1")
         {
             if (player1InCoroutine)
             {
@@ -85,7 +85,7 @@ public class characterDanceAnimation : MonoBehaviour
             Sprite newMove = getDanceMove(player1DanceMoves, currentSprite);
             player1Sprite.sprite = newMove;
         }
-        else if (playerNum == 2)
+        else if (player == "player2")
         {
             if (player2InCoroutine)
             {
