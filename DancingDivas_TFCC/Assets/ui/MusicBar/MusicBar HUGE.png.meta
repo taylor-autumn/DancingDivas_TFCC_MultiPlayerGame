@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 414acb5da807047e0a94b1496f402d3f
+guid: 43e547bdaf28945e6b63f7d6240d4c8f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7281902502309109745
-    second: HowToPlay Box (1)_0
+      213: 1296274972896343501
+    second: MusicBar HUGE_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 2
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: HowToPlay Box (1)_0
+      name: MusicBar HUGE_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 225
-        height: 226
+        width: 395
+        height: 113
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f0066dc514c71fa90800000000000000
-      internalID: -7281902502309109745
+      spriteID: dc537ba483b4df110800000000000000
+      internalID: 1296274972896343501
       vertices: []
       indices: 
       edges: []
@@ -151,7 +151,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      HowToPlay Box (1)_0: -7281902502309109745
+      MusicBar HUGE_0: 1296274972896343501
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
