@@ -48,16 +48,16 @@ public class characterDanceAnimation : MonoBehaviour
     public float fallAmount = 30f;
 
     [Header("Heartbeat Stuff")]
+    public Vector3 heartOriginalScale;
     public float heartShrinkAmount = 0.1f;
 
     private void Start()
     {
-
         //initialize not in coroutine
         player1InCoroutine = false;
         player2InCoroutine = false;
 
-        //get the original scale and position for each of the players
+        //get the original scale and position for each of the players and the heart
         //player 1
         play1RT = player1Sprite.GetComponent<RectTransform>();
         player1OriginalPosition = play1RT.anchoredPosition;
@@ -67,6 +67,11 @@ public class characterDanceAnimation : MonoBehaviour
         play2RT = player2Sprite.GetComponent<RectTransform>();
         player2OriginalPosition = play2RT.anchoredPosition;
         player2OriginalScale = play2RT.localScale;
+
+        //heart stuff
+        //just get the scale of the first one cause they all the same anyway
+        GameObject firstHeart = statusSystem.instance.player1Hearts[0];
+        heartOriginalScale = firstHeart.GetComponent<RectTransform>().localScale;
     }
 
     // Update is called once per frame
@@ -305,7 +310,7 @@ public class characterDanceAnimation : MonoBehaviour
         if (heartStatus.alive)
         {
             RectTransform heartTransform = heart.GetComponent<RectTransform>();
-            Vector3 originalHeartScale = heartTransform.localScale;
+            Vector3 originalHeartScale = heartOriginalScale;
 
             Vector3 squashScale = originalHeartScale * heartShrinkAmount;
 
@@ -335,7 +340,7 @@ public class characterDanceAnimation : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning(heart.name + "is dead, so it shall not beat today");
+            Debug.LogWarning(heart.name + " is dead, so it shall not beat today");
             yield return null;
         }
 

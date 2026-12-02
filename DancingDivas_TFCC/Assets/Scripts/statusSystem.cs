@@ -41,6 +41,7 @@ public class statusSystem : MonoBehaviour
         }
         instance = this;
     }
+
     public void loseHeart(string player)
     {
         if (!player1Dead && !player2Dead)
