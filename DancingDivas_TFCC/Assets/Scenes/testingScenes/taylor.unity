@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 37635531}
   - component: {fileID: 37635530}
   - component: {fileID: 37635529}
+  - component: {fileID: 37635532}
   m_Layer: 5
   m_Name: heart3
   m_TagString: Untagged
@@ -165,7 +166,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37635527}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 0c6e63fe8d5e8554f800506c7de88992, type: 2}
   m_CullingMode: 0
@@ -217,6 +218,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37635527}
   m_CullTransparentMesh: 1
+--- !u!114 &37635532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 37635527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2dd45d98add7014f915348af0ca868c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::heartStatus
+  alive: 0
 --- !u!1 &66957699
 GameObject:
   m_ObjectHideFlags: 0
@@ -261,6 +275,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22917f0f28d7ee941ad0e4d5965e42d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::characterDanceAnimation
+  player1IdleSprite: {fileID: 21300000, guid: 5d9e8c35a45826243992f2bb80866e53, type: 3}
+  player1StunSprite: {fileID: 21300000, guid: a9fb10faacadcb1448cb50a140c0690a, type: 3}
   player1DanceMoves:
   - {fileID: 21300000, guid: 70e81559f8fe41541ad71e876a2b3abe, type: 3}
   - {fileID: 21300000, guid: d2b7709d6b96d6644974a129821cb7a7, type: 3}
@@ -268,6 +284,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: affd49d418b7a3e4da0d52dd449e2859, type: 3}
   player1Sprite: {fileID: 127650967}
   player1InCoroutine: 0
+  player1OriginalPosition: {x: 0, y: 0, z: 0}
+  player1OriginalScale: {x: 0, y: 0, z: 0}
+  play1RT: {fileID: 0}
+  player2IdleSprite: {fileID: 21300000, guid: d7b00974f75cbe1439dce7f6dcba7685, type: 3}
+  player2StunSprite: {fileID: 21300000, guid: fffebba76ce1e184f8c5e75cd22d3e0a, type: 3}
   player2DanceMoves:
   - {fileID: 21300000, guid: 7445f17043eba3548b1927ff8de7cdfa, type: 3}
   - {fileID: 21300000, guid: b108b2c2d73c9ae448ee9d70e1c2d45b, type: 3}
@@ -275,12 +296,23 @@ MonoBehaviour:
   - {fileID: 21300000, guid: dd738095ea16eae448a492f0fcef74c9, type: 3}
   player2Sprite: {fileID: 838450235}
   player2InCoroutine: 0
-  squashDuration: 0.2
-  bounceDuration: 0.1
-  returnDuration: 0.1
+  player2OriginalPosition: {x: 0, y: 0, z: 0}
+  player2OriginalScale: {x: 0, y: 0, z: 0}
+  play2RT: {fileID: 0}
+  squashDuration: 0.1
+  bounceDuration: 0.05
+  returnDuration: 0.05
   widenAmount: 1.1
   shrinkAmount: 0.85
   bounceAmount: 30
+  idleDuration: 0.1
+  idleWidenAmount: 1
+  idleShrinkAmount: 0.5
+  stunDuration: 0.3
+  stunWidenAmount: 0.8
+  stunShrinkAmount: 0.7
+  fallAmount: 50
+  heartShrinkAmount: 0.8
 --- !u!1 &72072219
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,6 +677,7 @@ GameObject:
   - component: {fileID: 145507429}
   - component: {fileID: 145507428}
   - component: {fileID: 145507427}
+  - component: {fileID: 145507430}
   m_Layer: 5
   m_Name: heart1
   m_TagString: Untagged
@@ -679,7 +712,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 145507425}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 0c6e63fe8d5e8554f800506c7de88992, type: 2}
   m_CullingMode: 0
@@ -731,6 +764,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 145507425}
   m_CullTransparentMesh: 1
+--- !u!114 &145507430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 145507425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2dd45d98add7014f915348af0ca868c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::heartStatus
+  alive: 0
 --- !u!114 &204388398 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 981216938557213379, guid: dd7b39d6d4a8c2e4b9e59d42fb741949, type: 3}
@@ -1889,6 +1935,7 @@ GameObject:
   - component: {fileID: 776931473}
   - component: {fileID: 776931472}
   - component: {fileID: 776931471}
+  - component: {fileID: 776931474}
   m_Layer: 5
   m_Name: heart2
   m_TagString: Untagged
@@ -1923,7 +1970,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 776931469}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 0c6e63fe8d5e8554f800506c7de88992, type: 2}
   m_CullingMode: 0
@@ -1975,6 +2022,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 776931469}
   m_CullTransparentMesh: 1
+--- !u!114 &776931474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 776931469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2dd45d98add7014f915348af0ca868c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::heartStatus
+  alive: 0
 --- !u!1 &838450233
 GameObject:
   m_ObjectHideFlags: 0
@@ -3392,104 +3452,16 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1732188934
+--- !u!1 &1732188934 stripped
 GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 6456228107175732446, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+  m_PrefabInstance: {fileID: 1107434313625963810}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1732188935}
-  - component: {fileID: 1732188937}
-  - component: {fileID: 1732188936}
-  - component: {fileID: 1732188938}
-  m_Layer: 5
-  m_Name: heart1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1732188935
+--- !u!224 &1732188935 stripped
 RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+  m_PrefabInstance: {fileID: 1107434313625963810}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1732188934}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 406825716}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 46.333344, y: 0}
-  m_SizeDelta: {x: 34, y: 34}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1732188936
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1732188934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ffab0b4cc46a2453e8498e033570c053, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &1732188937
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1732188934}
-  m_CullTransparentMesh: 1
---- !u!95 &1732188938
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1732188934}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 0c6e63fe8d5e8554f800506c7de88992, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1944812607
 GameObject:
   m_ObjectHideFlags: 0
@@ -3543,6 +3515,7 @@ GameObject:
   - component: {fileID: 1952357073}
   - component: {fileID: 1952357072}
   - component: {fileID: 1952357074}
+  - component: {fileID: 1952357075}
   m_Layer: 5
   m_Name: heart2
   m_TagString: Untagged
@@ -3615,7 +3588,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1952357070}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 0c6e63fe8d5e8554f800506c7de88992, type: 2}
   m_CullingMode: 0
@@ -3629,6 +3602,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1952357075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952357070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2dd45d98add7014f915348af0ca868c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::heartStatus
+  alive: 0
 --- !u!1 &2042461594
 GameObject:
   m_ObjectHideFlags: 0
@@ -3641,6 +3627,7 @@ GameObject:
   - component: {fileID: 2042461597}
   - component: {fileID: 2042461596}
   - component: {fileID: 2042461598}
+  - component: {fileID: 2042461599}
   m_Layer: 5
   m_Name: heart3
   m_TagString: Untagged
@@ -3713,7 +3700,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2042461594}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 0c6e63fe8d5e8554f800506c7de88992, type: 2}
   m_CullingMode: 0
@@ -3727,6 +3714,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2042461599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2042461594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2dd45d98add7014f915348af0ca868c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::heartStatus
+  alive: 0
 --- !u!1 &2043361613
 GameObject:
   m_ObjectHideFlags: 0
@@ -3813,6 +3813,103 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1001 &1107434313625963810
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 406825716}
+    m_Modifications:
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 46.333344
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4149234297800145041, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6456228107175732446, guid: ab500440492e1c84c890589e53db22ed, type: 3}
+      propertyPath: m_Name
+      value: heart1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ab500440492e1c84c890589e53db22ed, type: 3}
 --- !u!1001 &8718670145962557371
 PrefabInstance:
   m_ObjectHideFlags: 0

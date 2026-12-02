@@ -5,6 +5,7 @@ using UnityEngine.UI;
 //HANDLES PLAYER LIFE AND STAMINA
 public class statusSystem : MonoBehaviour
 {
+    public static statusSystem instance;
 
     [Header("Player 1 Stats")]
     public int player1Lives = 3;
@@ -31,6 +32,15 @@ public class statusSystem : MonoBehaviour
     [Header("Sounds")]
     public AudioClip loseHeartSound;
 
+    private void Awake()
+    {
+        if (instance != null)
+        {
+            Debug.LogError("more than one status system in game, destroying other one");
+            Destroy(gameObject);
+        }
+        instance = this;
+    }
     public void loseHeart(string player)
     {
         if (!player1Dead && !player2Dead)
@@ -148,10 +158,14 @@ public class statusSystem : MonoBehaviour
         Image heartImg = heartList[heartListIndex].GetComponent<Image>();
         Animator heartAnim = heartList[heartListIndex].GetComponent<Animator>();
 
+        //update its script so it will keep track of if it is alive or dead for the beating animation in danceAnim
+        heartStatus heartStatus = heartImg.gameObject.GetComponent<heartStatus>();
+        heartStatus.alive = false;
+
         //change the img
         heartImg.sprite = brokenHeart;
 
         //go break animation
-        heartAnim.SetTrigger("break");
+        heartAnim.enabled = true;
     }
 }
