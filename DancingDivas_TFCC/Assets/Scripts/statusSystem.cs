@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,9 @@ public class statusSystem : MonoBehaviour
     [Header("Heart Sprites/Images")]
     public Sprite fullHeart;
     public Sprite brokenHeart;
+
+    [Header("Material/Shader Stuff")]
+    public Material shaderMaterial;
 
     [Header("Stamina Slider Stuff")]
     public Slider player1StaminaSlider;
@@ -154,10 +158,11 @@ public class statusSystem : MonoBehaviour
 
     public void updateHeartImg(List<GameObject> heartList, int heartListIndex)
     {
-
         //basically just grab whatever heart the index is on and change it, then update index
         Image heartImg = heartList[heartListIndex].GetComponent<Image>();
         Animator heartAnim = heartList[heartListIndex].GetComponent<Animator>();
+
+        StartCoroutine(flashMaterial(heartImg,0.2f));
 
         //update its script so it will keep track of if it is alive or dead for the beating animation in danceAnim
         heartStatus heartStatus = heartImg.gameObject.GetComponent<heartStatus>();
@@ -168,6 +173,18 @@ public class statusSystem : MonoBehaviour
 
         //go break animation
         heartAnim.enabled = true;
+    }
+
+    public IEnumerator flashMaterial(Image image, float time)
+    {
+        shaderMaterial.SetTexture("_BaseMap", image.mainTexture);
+        image.material = shaderMaterial;
+        yield return new WaitForSeconds(time);
+        image.material = null;
+
+        //MAKE 3 MATERIALS SO IN CASE THEY GO OFF AT THE SAME TIME THERE IS NO GLITCH
+        //1 per girl
+        //1 for heart
     }
 
     //FOR CHAR =====================================
