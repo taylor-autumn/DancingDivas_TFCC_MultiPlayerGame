@@ -169,4 +169,30 @@ public class statusSystem : MonoBehaviour
         //go break animation
         heartAnim.enabled = true;
     }
+
+    //FOR CHAR =====================================
+
+    ///to lose stamina (every time u dance)
+    //statusSystem.instance.loseStamina("player1" or "player2")
+
+    ///to lose heart (every time u get stunned, fail a beat, mis a beat, etc.)
+    //statusSystem.instance.loseHeart("player1" or "player2")
+
+    //TO DO THE DANCING/MOTION STUFF
+
+    ///FIRST: GET REFERENCE TO CHARACTER DANCE ANIMATION SCRIPT
+
+    //IDLE, plays whenever not dancing
+    //idle("player1" or "player2");
+
+    //Dance, play on player input, they should not be able to dance if it is not their turn
+    //dance("player1" or "player2");
+
+    //Stun (when lose a heart)
+    //stun("player1" or "player2");
+
+    //TO MAKE THE HEARTS BEAT (should happen on beat with the song)
+    //beatAliveHearts();
+
+
 }
