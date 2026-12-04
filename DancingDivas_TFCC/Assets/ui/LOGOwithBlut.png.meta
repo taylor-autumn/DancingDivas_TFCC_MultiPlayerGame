@@ -1,25 +1,10 @@
 fileFormatVersion: 2
-guid: 82c578dccccb44c3099a55d18ff50923
+guid: fc45a2fa55eaf4ba0bf271b5cd2a659b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -543123333966261490
-    second: Logo (1)_0
-  - first:
-      213: -6693711425053514420
-    second: Logo (1)_1
-  - first:
-      213: -6328204660107273224
-    second: Logo (1)_2
-  - first:
-      213: -2538611501236629027
-    second: Logo (1)_3
-  - first:
-      213: 6585639216680539231
-    second: Logo (1)_4
-  - first:
-      213: -4818173098851281333
-    second: Logo (1)_5
+      213: 6075448796210435736
+    second: LOGOwithBlut_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -141,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Logo (1)_0
+      name: LOGOwithBlut_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 289
-        height: 175
+        width: 440
+        height: 273
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -156,118 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e0317b194307678f0800000000000000
-      internalID: -543123333966261490
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Logo (1)_1
-      rect:
-        serializedVersion: 2
-        x: 86
-        y: 139
-        width: 31
-        height: 40
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c4526b87ce82b13a0800000000000000
-      internalID: -6693711425053514420
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Logo (1)_2
-      rect:
-        serializedVersion: 2
-        x: 100
-        y: 133
-        width: 78
-        height: 48
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8fb9550d363bd28a0800000000000000
-      internalID: -6328204660107273224
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Logo (1)_3
-      rect:
-        serializedVersion: 2
-        x: 264
-        y: 148
-        width: 27
-        height: 33
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: dd1d11e2a4a05ccd0800000000000000
-      internalID: -2538611501236629027
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Logo (1)_4
-      rect:
-        serializedVersion: 2
-        x: 273
-        y: 92
-        width: 72
-        height: 98
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f541021b9f3e46b50800000000000000
-      internalID: 6585639216680539231
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Logo (1)_5
-      rect:
-        serializedVersion: 2
-        x: 283
-        y: 53
-        width: 40
-        height: 39
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b4650a82819622db0800000000000000
-      internalID: -4818173098851281333
+      spriteID: 8969235bd74505450800000000000000
+      internalID: 6075448796210435736
       vertices: []
       indices: 
       edges: []
@@ -286,12 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Logo (1)_0: -543123333966261490
-      Logo (1)_1: -6693711425053514420
-      Logo (1)_2: -6328204660107273224
-      Logo (1)_3: -2538611501236629027
-      Logo (1)_4: 6585639216680539231
-      Logo (1)_5: -4818173098851281333
+      LOGOwithBlut_0: 6075448796210435736
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
