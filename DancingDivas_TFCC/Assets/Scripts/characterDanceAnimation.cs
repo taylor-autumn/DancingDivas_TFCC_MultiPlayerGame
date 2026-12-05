@@ -77,44 +77,44 @@ public class characterDanceAnimation : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //temp input for wherever the input is actually being called
+        ////temp input for wherever the input is actually being called
 
-        if (Input.GetKeyDown(KeyCode.LeftShift))
-        {
-            //player 1 going
-            dance("player1");
-        }
+        //if (Input.GetKeyDown(KeyCode.LeftShift))
+        //{
+        //    //player 1 going
+        //    dance("player1");
+        //}
 
-        if (Input.GetKeyDown(KeyCode.RightShift))
-        {
-            //playerr 2 going
-            dance("player2");
-        }
+        //if (Input.GetKeyDown(KeyCode.RightShift))
+        //{
+        //    //playerr 2 going
+        //    dance("player2");
+        //}
 
-        if (Input.GetKeyDown(KeyCode.LeftControl))
-        {
-            //playerr 1 idle
-            idle("player1"); //ideally this will be called ONCE every beat, this is just temporary
-            beatAliveHearts(); //ideally this will be called ONCE every beat, this is just temporary
-        }
+        //if (Input.GetKeyDown(KeyCode.LeftControl))
+        //{
+        //    //playerr 1 idle
+        //    idle("player1"); //ideally this will be called ONCE every beat, this is just temporary
+        //    beatAliveHearts(); //ideally this will be called ONCE every beat, this is just temporary
+        //}
 
-        if (Input.GetKeyDown(KeyCode.RightControl))
-        {
-            //player 2 idle
-            idle("player2"); //ideally this will be called ONCE every beat, this is just temporary
-        }
+        //if (Input.GetKeyDown(KeyCode.RightControl))
+        //{
+        //    //player 2 idle
+        //    idle("player2"); //ideally this will be called ONCE every beat, this is just temporary
+        //}
 
-        if (Input.GetKeyDown(KeyCode.LeftAlt))
-        {
-            //player 1 stun
-            stun("player1");
-        }
+        //if (Input.GetKeyDown(KeyCode.LeftAlt))
+        //{
+        //    //player 1 stun
+        //    stun("player1");
+        //}
 
-        if (Input.GetKeyDown(KeyCode.RightAlt))
-        {
-            //player 2 stun
-            stun("player2");
-        }
+        //if (Input.GetKeyDown(KeyCode.RightAlt))
+        //{
+        //    //player 2 stun
+        //    stun("player2");
+        //}
 
     }
 
