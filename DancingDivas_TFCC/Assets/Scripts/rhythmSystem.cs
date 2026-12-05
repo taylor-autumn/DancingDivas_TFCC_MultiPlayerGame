@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Windows;
+using TMPro;
 
 //CHARS WHOLE RHYTHM SCRIPT
 public class rhythmSystem : MonoBehaviour
@@ -62,6 +63,14 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private Image[] beatImages;
     [SerializeField] private RectTransform beatEndPoint;
 
+    [Header("Beat Icons")]
+    [SerializeField] private Sprite recordSuccessSprite;
+    [SerializeField] private Sprite recordMissSprite;
+    [SerializeField] private Sprite respondMissSprite;
+
+    [Header("Turn Display")]
+    [SerializeField] private TMP_Text turnStatusText;
+
     [SerializeField]
     private characterDanceAnimation characterDanceAnimationInstance;
 
@@ -95,6 +104,10 @@ public class rhythmSystem : MonoBehaviour
     {
         if (turnManager.instance.turn == turnManager.turns.end)
         {
+            if (turnStatusText != null)
+            {
+                turnStatusText.text = "Game Over";
+            }
             return;
         }
 
@@ -370,6 +383,8 @@ public class rhythmSystem : MonoBehaviour
         if (!playerBeatMap[index])
         {
             respondResults[index] = ResponseResult.Miss;
+            // Refresh before damage can end the match and stop Update from drawing this result.
+            ShowBeatsMap(playerBeatMap);
             // Comment out this call to disable empty-slot damage and stun only.
             FailResponse();
             return;
@@ -378,6 +393,8 @@ public class rhythmSystem : MonoBehaviour
         if (timeError > successRespondTimeRange)
         {
             respondResults[index] = ResponseResult.Miss;
+            // Refresh before damage can end the match and stop Update from drawing this result.
+            ShowBeatsMap(playerBeatMap);
             FailResponse();
             return;
         }
@@ -425,6 +442,8 @@ public class rhythmSystem : MonoBehaviour
                 if (responseTime > i * beatInterval + successRespondTimeRange)
                 {
                     respondResults[i] = ResponseResult.Miss;
+                    // Preserve the final missed icon even if this damage ends the match.
+                    ShowBeatsMap(targetBeatsMap);
                     FailResponse();
                     if (turnManager.instance.turn == turnManager.turns.end)
                     {
@@ -442,11 +461,21 @@ public class rhythmSystem : MonoBehaviour
         {
             ClearBeatsMap(player1BeatsMap);
             Array.Clear(recordAttempted, 0, recordAttempted.Length);
+            ShowBeatsMap(player1BeatsMap);
+            if (turnStatusText != null)
+            {
+                turnStatusText.text = "Player 1 — Record";
+            }
         }
         else if (turn == turnManager.turns.player2Record)
         {
             ClearBeatsMap(player2BeatsMap);
             Array.Clear(recordAttempted, 0, recordAttempted.Length);
+            ShowBeatsMap(player2BeatsMap);
+            if (turnStatusText != null)
+            {
+                turnStatusText.text = "Player 2 — Record";
+            }
         }
 
     }
@@ -458,12 +487,22 @@ public class rhythmSystem : MonoBehaviour
             targetBeatsMap = player2BeatsMap;
             Array.Clear(respondResults, 0, respondResults.Length);
             responseDamaged = false;
+            ShowBeatsMap(targetBeatsMap);
+            if (turnStatusText != null)
+            {
+                turnStatusText.text = "Player 1 — Respond";
+            }
         }
         else if (turn == turnManager.turns.player2Respond)
         {
             targetBeatsMap = player1BeatsMap;
             Array.Clear(respondResults, 0, respondResults.Length);
             responseDamaged = false;
+            ShowBeatsMap(targetBeatsMap);
+            if (turnStatusText != null)
+            {
+                turnStatusText.text = "Player 2 — Respond";
+            }
         }
 
     }
@@ -480,7 +519,41 @@ public class rhythmSystem : MonoBehaviour
     {
         for (int i = 0; i < playerBeatMap.Length; i++)
         {
-            beatImages[i].enabled = playerBeatMap[i];
+            // Reset both properties so a previous phase's failure sprite cannot remain.
+            beatImages[i].sprite = recordSuccessSprite;
+            beatImages[i].enabled = false;
+
+            if (turnManager.instance.turn == turnManager.turns.player1Record ||
+                turnManager.instance.turn == turnManager.turns.player2Record)
+            {
+                if (recordAttempted[i])
+                {
+                    if (playerBeatMap[i])
+                    {
+                        beatImages[i].sprite = recordSuccessSprite;
+                    }
+                    else
+                    {
+                        beatImages[i].sprite = recordMissSprite;
+                    }
+                    beatImages[i].enabled = true;
+                }
+            }
+            else if (turnManager.instance.turn == turnManager.turns.player1Respond ||
+                     turnManager.instance.turn == turnManager.turns.player2Respond)
+            {
+                if (respondResults[i] == ResponseResult.Miss)
+                {
+                    // Empty-slot mistakes also need a visible failure icon.
+                    beatImages[i].sprite = respondMissSprite;
+                    beatImages[i].enabled = true;
+                }
+                else if (playerBeatMap[i])
+                {
+                    beatImages[i].sprite = recordSuccessSprite;
+                    beatImages[i].enabled = true;
+                }
+            }
         }
     }
 
