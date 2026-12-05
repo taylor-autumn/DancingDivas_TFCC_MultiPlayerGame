@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 942c06716eb0d49408825c49afc7dbf5
+guid: 320b4b3e16f78d54a85f07864a1b9b2e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3453756071915458264
-    second: START  (1) 1_0
+      213: 9222986302169808234
+    second: Lemona_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -109,30 +109,17 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: iOS
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: START  (1) 1_0
+      name: Lemona_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 190
-        height: 70
+        width: 140
+        height: 60
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8de8e5f39d43eef20800000000000000
-      internalID: 3453756071915458264
+      spriteID: a6dff152d21aeff70800000000000000
+      internalID: 9222986302169808234
       vertices: []
       indices: 
       edges: []
@@ -161,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      START  (1) 1_0: 3453756071915458264
+      Lemona_0: 9222986302169808234
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

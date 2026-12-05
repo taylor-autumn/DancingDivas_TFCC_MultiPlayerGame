@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: bd8488c08b60741cdbff20e9712b5ecc
+guid: 23796a137a5aef841a71b58669c65ad6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3357516174180784944
-    second: Play again (1) (1)_0
+      213: 4035644174149548266
+    second: HowToPlay Box 1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -109,30 +109,17 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: iOS
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Play again (1) (1)_0
+      name: HowToPlay Box 1_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 190
-        height: 70
+        width: 225
+        height: 226
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0d4635614d4b761d0800000000000000
-      internalID: -3357516174180784944
+      spriteID: ae8fe00aefc710830800000000000000
+      internalID: 4035644174149548266
       vertices: []
       indices: 
       edges: []
@@ -161,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Play again (1) (1)_0: -3357516174180784944
+      HowToPlay Box 1_0: 4035644174149548266
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
