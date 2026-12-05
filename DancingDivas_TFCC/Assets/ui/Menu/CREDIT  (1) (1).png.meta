@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 942c06716eb0d49408825c49afc7dbf5
+guid: 4d7d76dd3ac46d1418f472cae6a07115
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3453756071915458264
-    second: START  (1) 1_0
+      213: -4296519615129389324
+    second: CREDIT  (1) (1)_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -109,24 +109,11 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: iOS
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: START  (1) 1_0
+      name: CREDIT  (1) (1)_0
       rect:
         serializedVersion: 2
         x: 0
@@ -141,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8de8e5f39d43eef20800000000000000
-      internalID: 3453756071915458264
+      spriteID: 4f6f6b98c22bf54c0800000000000000
+      internalID: -4296519615129389324
       vertices: []
       indices: 
       edges: []
@@ -161,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      START  (1) 1_0: 3453756071915458264
+      CREDIT  (1) (1)_0: -4296519615129389324
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
