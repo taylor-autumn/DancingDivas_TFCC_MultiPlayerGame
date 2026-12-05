@@ -52,7 +52,8 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private Image[] beatImages;
     [SerializeField] private RectTransform beatEndPoint;
 
-
+    [SerializeField]
+    private characterDanceAnimation characterDanceAnimationInstance;
 
     //Audio
     [SerializeField] private AudioSource audioSource;
@@ -67,6 +68,7 @@ public class rhythmSystem : MonoBehaviour
     void Start()
     {
         audioSource = GetComponent<AudioSource>();
+
         //beatsMap = new List<bool>();
         beatInterval = (60f / bpm)/2;
 
@@ -89,12 +91,22 @@ public class rhythmSystem : MonoBehaviour
         //Timer's times up to next beat
         while (beatTimer >= beatInterval)
         {
+            //print(beatTimer);
             //reset timer
             beatTimer -= beatInterval;
 
             //update the burrent beat index (+1 everytime, back to 0 if end)
             BeatsCounting();
 
+
+            if (currentBeatIndex % 2 == 0)
+            {
+                if (!characterDanceAnimationInstance.player1InCoroutine)
+                    characterDanceAnimationInstance.idle("player1");
+
+                if (!characterDanceAnimationInstance.player2InCoroutine)
+                    characterDanceAnimationInstance.idle("player2");
+            }
 
             //if is the first beat, clear the map for the next round
             if (currentBeatIndex == 0)
@@ -150,6 +162,7 @@ public class rhythmSystem : MonoBehaviour
         }
         else if (currentBeatIndex % 2 == 0)
         {
+
             audioSource.PlayOneShot(beatTac);
         }
 
@@ -190,13 +203,24 @@ public class rhythmSystem : MonoBehaviour
 
         if (turnManager.instance.turn == turnManager.turns.player1Record)
         {
+            characterDanceAnimationInstance.dance("player1");
+            statusSystem.instance.loseStamina("player1");
+            if (turnManager.instance.turn == turnManager.turns.end)
+                return;
+
             RecordBeat(player1BeatsMap);
             //audioSource.PlayOneShot(beatReplay);
         }
         else if (turnManager.instance.turn == turnManager.turns.player2Record)
         {
             //audioSource.PlayOneShot(beatReplay);
+            characterDanceAnimationInstance.dance("player2");
+            statusSystem.instance.loseStamina("player2");
+            if (turnManager.instance.turn == turnManager.turns.end)
+                return;
+
             RecordBeat(player2BeatsMap);
+
         }
         else
         {
@@ -205,11 +229,22 @@ public class rhythmSystem : MonoBehaviour
 
         if (turnManager.instance.turn == turnManager.turns.player1Respond)
         {
+            characterDanceAnimationInstance.dance("player1");
+            statusSystem.instance.loseStamina("player1");
+            if (turnManager.instance.turn == turnManager.turns.end)
+                return;
+
             RespondBeatsMap(player2BeatsMap);
+
 
         }
         if (turnManager.instance.turn == turnManager.turns.player2Respond)
         {
+            characterDanceAnimationInstance.dance("player2");
+            statusSystem.instance.loseStamina("player2");
+            if (turnManager.instance.turn == turnManager.turns.end)
+                return;
+
             RespondBeatsMap(player1BeatsMap);
         }
 
