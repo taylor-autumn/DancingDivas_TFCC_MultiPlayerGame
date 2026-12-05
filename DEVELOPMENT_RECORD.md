@@ -2,7 +2,7 @@
 
 更新日期：2026年12月5日。
 
-当前基础版本已完成双人独立输入、回应结果与扣血限制、图标与阶段文字、结算和重开。第一至第四阶段已由用户验收通过。第五阶段 DSP 计时、首格提前输入和末格边界已实现，等待用户配置输入事件并进行 Unity 实机验收。第六阶段音效入口整理尚未开始，歌曲播放尚未接入。
+当前基础版本已完成双人独立输入、回应结果与扣血限制、图标与阶段文字、结算和重开。第一至第四阶段已由用户验收通过。第五阶段 DSP 计时、首格提前输入和末格边界已实现。本次追加 DSP 平滑和歌曲单次预约播放，等待用户进行 Unity 实机验收。第六阶段音效入口整理尚未开始；指定时长后接入循环音频的功能尚未实现。
 
 ## 合作范围
 
@@ -43,14 +43,14 @@
 
 `turnManager.Start()` 进入 waiting，`NextTurn()` 增加 waiting 到玩家1录制的分支。其余阶段顺序保持不变。
 
-`rhythmSystem.Update()` 仍是唯一推进节奏和触发阶段切换的位置。原有最近格判定、结果数组、显示和状态接口继续使用。没有新增歌曲播放，也没有改动 gameManager 或 audioManager。
+`rhythmSystem.Update()` 仍是唯一推进节奏和触发阶段切换的位置。原有最近格判定、结果数组、显示和状态接口继续使用。本次仅在 rhythmSystem 中追加歌曲播放和平滑计时，没有改动 turnManager、gameManager 或 audioManager。
 
 ## DSP 时间与输入映射
 
-`rhythmStartDspTime` 是玩家1录制第0格的 DSP 时刻。当前按 `启动时 DSP 时间 + preparationDuration` 建立起点。
+`rhythmStartDspTime` 是玩家1录制第0格的 DSP 时刻。当前按 `启动时原始 DSP 时间 + preparationDuration + firstBeatOffset` 建立起点。歌曲文件在准备时间结束时启动，第一格在歌曲开始后 firstBeatOffset 秒到达。
 
 ```text
-节奏位置 = DSP 时间 − rhythmStartDspTime
+节奏位置 = 平滑 DSP 时间 − rhythmStartDspTime
 ```
 
 准备期间节奏位置为负数。`currentBeatIndex` 从 -1 开始，`beatTimer` 初始为 `beatInterval + processedRhythmTime`；达到第一格边界时仍经过 BeatsCounting 和 NextTurn，不另建开场调度系统。
@@ -58,8 +58,8 @@
 输入事件时间来自 `InputAction.CallbackContext.time`，与 DSP 时钟不是同一计时轴。每次 Dynamic 输入更新前连续采样实时钟与 DSP 钟，使用相邻两次采样进行线性换算：
 
 ```text
-R0、D0：上一次实时钟和 DSP 采样
-R1、D1：本次实时钟和 DSP 采样
+R0、D0：上一次实时钟和已发布的平滑 DSP 时间
+R1、D1：本次实时钟和已发布的平滑 DSP 时间
 R：输入事件时间
 
 比例 = (R − R0) / (R1 − R0)
@@ -67,13 +67,13 @@ R：输入事件时间
 输入节奏位置 = 输入 DSP 时间 − rhythmStartDspTime
 ```
 
-这是一种近似换算，不是硬件级同步，不消除输入、扬声器或显示延迟。DSP 没有前进时不推进逻辑。采样边界之后的输入保留到下一轮；早于已处理时间段或乱序的输入会被跳过并输出 Warning，不改成当前时刻输入。
+这是一种近似换算，不是硬件级同步，不消除输入、扬声器或显示延迟。原始 DSP 短暂重复时，平滑 DSP 时间仍向前推进；输入、漏按和指示器共同使用该时间。采样边界之后的输入保留到下一轮；早于已处理时间段或乱序的输入会被跳过并输出 Warning，不改成当前时刻输入。
 
 ## 新增和调整的数据
 
 | 字段 | 用途 |
 | --- | --- |
-| preparationDuration | 唯一新增 Inspector 配置，默认准备2秒 |
+| preparationDuration | 播放歌曲前的准备时间，默认2秒；本次另新增 firstBeatOffset |
 | rhythmStartDspTime | 第一格的 DSP 起点 |
 | processedRhythmTime | 逻辑已处理到的节奏位置 |
 | previousInputTime、previousDspTime | 上次时钟采样对 |
@@ -140,7 +140,7 @@ FailResponse 现在显式接收回应阶段和是否属于提前首格。提前�
 
 ## 验证结果
 
-第五阶段使用当前实际 rhythmSystem 和 turnManager 源码进行隔离逻辑测试，Unity 时钟、输入、音频、UI、状态和动画依赖使用模拟实现。36组测试通过，包括原有30组边界测试及6组动画规则测试，覆盖：
+第五阶段使用当前实际 rhythmSystem 和 turnManager 源码进行隔离逻辑测试，Unity 时钟、输入、音频、UI、状态和动画依赖使用模拟实现。本次共43组测试通过：保留34组原有边界及动画测试，将2组原始 DSP 直读测试替换为平滑时间测试，并新增7组音乐与连续计时测试。覆盖：
 
 - 准备期不提前走格；开局早按和重复输入结果保留。
 - 开局错误玩家和超出提前窗口的输入忽略。
@@ -153,7 +153,7 @@ FailResponse 现在显式接收回应阶段和是否属于提前首格。提前�
 - 提前体力归零、提前生命归零、末格致命漏按后立即停止。
 - 单帧包含多个按键和阶段时按时间顺序结算。
 - 采样之后的事件延期处理；历史迟到和乱序事件拒绝。
-- DSP 与实时钟速度不同时的映射，以及 DSP 未前进时不走格。
+- 平滑端点的输入映射与显示时间一致；原始 DSP 重复时仍连续推进。
 - 松开或 started 事件不计费，终局不再接受输入。
 - 两个脚本 Start 顺序不同仍正确；无效窗口和 Fixed 输入模式拒绝启动。
 - 非 Dynamic 采样忽略，禁用后队列清空及事件退订。
@@ -178,13 +178,13 @@ Assembly-CSharp 项目编译通过，0错误、1条原有 recordInputWindow 字�
 
 用户补充动画规则后，rhythmSystem 已将 Dance 从输入预处理移到成功分支，FailResponse 的扣血上限不再阻止后续新 Miss 的 Stun。没有修改状态或角色动画脚本。多个目标在同一帧漏按会分别调用 Stun，最终可见动作由现有动画实现决定。
 
-指示器不平滑已找到代码层原因：CaptureInputUpdateTime 要求 DSP 数值前进，Update 在没有新采样时直接返回，因此音频时钟呈块状更新时，指示器会跳过部分渲染帧。相邻采样间的输入时间插值并未平滑最终显示时钟。在假设1024样本、48kHz的音频块状时钟下，以实际节奏代码模拟60个渲染帧，得到46次推进和14帧停顿；这不是 Unity 运行时 FPS 测量。项目保存的缓冲值为1024，实际设备采样率和实际 FPS 尚未测量。计时平滑修正尚未实施，需要在保持统一判定与显示时间的前提下单独设计。
+指示器不平滑已找到代码层原因：CaptureInputUpdateTime 要求 DSP 数值前进，Update 在没有新采样时直接返回，因此音频时钟呈块状更新时，指示器会跳过部分渲染帧。相邻采样间的输入时间插值并未平滑最终显示时钟。在假设1024样本、48kHz的音频块状时钟下，以实际节奏代码模拟60个渲染帧，得到46次推进和14帧停顿；这不是 Unity 运行时 FPS 测量。项目保存的缓冲值为1024，实际设备采样率和实际 FPS 尚未测量。本次已实施统一 DSP 平滑。相同1024样本、48kHz假设下模拟600帧，每帧均前进，单帧增量位于真实间隔的95%～105%，最终误差小于25毫秒；这仍不是实际设备测量。
 
-音乐文件已位于 Assets/Sounds/bgMusic/Dancing Diva_DemoForTest.mp3。导入文件与接入歌曲同步是两件事；目前音频管理器保存的 bgMusic 引用为空，尚无 PlayScheduled 歌曲播放调用。输入更新模式的位置为 Edit → Project Settings → Input System Package → Update Mode；如界面提示 Create settings asset，先由用户创建设置资源。
+音乐文件已位于 Assets/Sounds/bgMusic/Dancing Diva_DemoForTest.mp3。导入文件与接入歌曲同步是两件事；当前保存场景已绑定 bgMusic 和测试歌曲，Play On Awake 关闭、Pitch 为1、Loop关闭。本次已新增唯一的 PlayScheduled 调用。素材 Preload Audio Data 仍需用户开启。输入更新模式的位置为 Edit → Project Settings → Input System Package → Update Mode；如界面提示 Create settings asset，先由用户创建设置资源。
 
 ## 已知限制和后续工作
 
-- DSP 与输入的两点映射是近似值，没有设备延迟校准或回归平滑。异常迟到事件不做历史回滚。
+- DSP 平滑和输入的两点映射均为近似值，没有设备延迟校准。异常迟到事件不做历史回滚；原始音频时钟长期停滞不能作为普通采样重复处理，暂停和设备中断恢复不属于本次功能。
 - 失焦、Editor Pause、音频设备切换、手动暂停或运行中禁用再启用节奏脚本后的恢复协议尚未实现；当前重开通过重载场景重新初始化。
 - 当前只支持固定 BPM、非重叠成功窗口。运行中改变 BPM 或窗口不是已验收功能。
 - 当前 PlayOneShot 声音仍在 Update 实际执行时播放。掉帧后可能集中播放，DSP 判定时间正确不等于声音调度已经准确。
@@ -193,19 +193,42 @@ Assembly-CSharp 项目编译通过，0错误、1条原有 recordInputWindow 字�
 - 关闭空格扣血时，需要分别处理 RespondBeatsMap 和 TryFirstBeatInput 中标注的空格 FailResponse 调用。仅注释扣血调用仍会保留 Miss 及图标。
 - 第六阶段音效入口整理需要单独批准。statusSystem 原有扣血音继续直接使用 audioManager.instance.fx。
 
-## 后续歌曲接入
+## DSP 平滑和歌曲测试实施记录
 
-现有 audioManager.bgMusic 可作为后续歌曲 AudioSource，暂未新增字段或调用。
+本次授权只修改 rhythmSystem.cs 和本记录，保留已有动画修正、输入队列、首格暂存及 Update 内的阶段切换。没有编辑场景、素材导入设置、Input Map 或其他脚本。
+
+新增四个字段：firstBeatOffset（Inspector、默认0秒）、dspSmoothingDuration（内部0.5秒）、maxDspCorrectionRatio（常量0.05）和 musicScheduled（播放预约标记）。新增 GetSmoothedDspTime 和 StopMusic 两个方法。
+
+CaptureInputUpdateTime 每次真实时间前进时，先以真实时间间隔预测 DSP，再按指数权重修正原始 DSP 与预测值的差。每次修正不超过该间隔的5%，因此正常连续运行中时间始终向前。previousDspTime 和 currentDspTime 保存平滑结果；MapInputTimeToDsp 使用这对已发布端点，不回头重算旧输入。Update 使用相同时间推进 beatTimer，UpdateBeatIndicator 仍使用 beatTimer / beatInterval，没有单独的显示时钟。
+
+Start 中唯一的歌曲播放入口先检查音源、音频加载状态和首拍偏移，然后预约：
 
 ```text
-songStartDspTime：预定音乐文件开始的 DSP 时间
-firstBeatOffset：音乐文件开头到第一个玩法节拍的秒数
-
+songStartDspTime = 原始 DSP 时间 + preparationDuration
 rhythmStartDspTime = songStartDspTime + firstBeatOffset
 bgMusic.PlayScheduled(songStartDspTime)
 ```
 
-未来歌曲和节奏共用同一个起点，而不是各自启动计时。首拍偏移与设备延迟校准必须分开定义。歌曲准备时间、播放结束或循环、暂停恢复及节拍音调度还需单独设计和验收。
+音乐要求独立于节拍音效的 AudioSource，已绑定并加载 AudioClip，Play On Awake 和 Loop 关闭，Pitch 为1，首拍偏移非负且小于音频长度。无效配置报错并禁用节奏脚本，不静默修改 Inspector。Start 先 Stop 清理旧播放位置，再预约一次；StopMusic 在所有 Update 终局退出位置及 OnDisable 中调用，并通过 musicScheduled 避免重复停止。重开通过原有场景重载重新初始化。
+
+新增验证覆盖：首拍偏移和唯一预约、致命输入同帧停止、漏按终局停止、禁用取消预约、六类错误音乐配置、块状 DSP 连续600帧，以及模拟时钟速率偏差0.01%的五分钟跟踪（最终误差小于1毫秒）。测试使用实际脚本和模拟 Unity 依赖，不验证音频设备、真实渲染帧率或素材首拍准确性。
+
+### 本次手动配置与验收
+
+1. 歌曲导入设置启用 Preload Audio Data，关闭 Load In Background，点击 Apply。当前测试素材仍为关闭预加载的保存状态，代码不会自动更改。
+2. 保留 audioManager.bgMusic 的测试歌曲引用，使用独立2D AudioSource；Play On Awake 和 Loop 关闭，Pitch 为1。
+3. 设置真实歌曲 BPM 和 First Beat Offset（从文件开头到选定小节第一拍的秒数），Preparation Duration 保持2秒。总开局准备时间为准备秒数加首拍偏移。
+4. 保留 Dynamic Update、已有双人事件绑定、图标及 TMP 引用。
+5. Play 后确认准备结束时开始歌曲，歌曲首拍与第一格对齐。观察多个回合的指示器是否连续；分别测试首格早按、末格晚按、阶段切换后的暂存结果及错误玩家输入。
+6. 多次失败确认每段只扣一血，每个新 Miss 都 Stun；录制失败不 Dance。剩1体力或1生命触发终局，音乐应立即停止；重新开始后歌曲从头重新预约。
+7. 歌曲持续播放期间观察是否逐渐漂移。实际游戏掉帧、设备延迟和素材 BPM 错误仍可能影响体验，不能以模拟测试替代实机验收。
+8. 当前为单次播放；歌曲自然播完不新增胜负规则，游戏若未结束会继续无伴奏运行。暂停、失焦及设备切换恢复尚未实现。
+
+### 后续无缝循环约定
+
+用户希望在歌曲开始播放指定时长后接入指定的循环音频，并保持简单、集中式播放入口。本次不实现循环，不启用 AudioSource.loop。
+
+后续应沿用绝对 DSP 起点，将首次循环边界定义为 songStartDspTime 加指定时长，提前预约循环音频；不能等 Update 发现时间已到后才调用 Play。循环切换不重置 rhythmStartDspTime、beatTimer 或阶段状态。是否需要第二个 AudioSource、循环片段长度及无缝裁切点待下一次方案确认，播放调度仍集中维护，不分散到各阶段或输入方法。
 
 参考资料：
 

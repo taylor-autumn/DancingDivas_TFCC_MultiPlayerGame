@@ -44,10 +44,17 @@ public class rhythmSystem : MonoBehaviour
     private bool firstBeatDamaged;
 
     [Header("DSP Timing")]
+    [Tooltip("Seconds before the music file starts playing.")]
     [SerializeField] private float preparationDuration = 2f;
+    [Tooltip("Seconds from the music file start to the first gameplay beat.")]
+    [SerializeField] private float firstBeatOffset = 0f;
+    private double dspSmoothingDuration = 0.5;
+    private const double maxDspCorrectionRatio = 0.05;
+    private bool musicScheduled;
     private double rhythmStartDspTime;
     private double processedRhythmTime;
     private double previousInputTime;
+    // Both DSP endpoints use the same smoothed clock for input and display.
     private double previousDspTime;
     private double currentInputTime;
     private double currentDspTime;
@@ -113,9 +120,10 @@ public class rhythmSystem : MonoBehaviour
             successRespondTimeRange <= 0 || successRespondTimeRange >= beatInterval / 2 ||
             float.IsNaN(preparationDuration) || float.IsInfinity(preparationDuration) ||
             preparationDuration < successRecordTimeRange ||
+            float.IsNaN(firstBeatOffset) || float.IsInfinity(firstBeatOffset) || firstBeatOffset < 0 ||
             meterNumerator != 4 || meterDenominator != 4)
         {
-            Debug.LogError("Rhythm settings require 4/4, a positive BPM, windows below half a slot, and preparation covering the first early window.");
+            Debug.LogError("Rhythm settings require 4/4, a positive BPM, windows below half a slot, preparation covering the first early window, and a finite non-negative First Beat Offset.");
             enabled = false;
             return;
         }
@@ -137,7 +145,29 @@ public class rhythmSystem : MonoBehaviour
         previousDspTime = AudioSettings.dspTime;
         currentInputTime = previousInputTime;
         currentDspTime = previousDspTime;
-        rhythmStartDspTime = previousDspTime + preparationDuration;
+        if (audioManager.instance == null || audioManager.instance.bgMusic == null ||
+            audioManager.instance.bgMusic == audioSource || audioManager.instance.bgMusic.clip == null)
+        {
+            Debug.LogError("Assign a separate music AudioSource with an AudioClip to audioManager.bgMusic.");
+            enabled = false;
+            return;
+        }
+        if (audioManager.instance.bgMusic.clip.loadState != AudioDataLoadState.Loaded ||
+            audioManager.instance.bgMusic.playOnAwake || audioManager.instance.bgMusic.loop ||
+            audioManager.instance.bgMusic.pitch != 1f ||
+            firstBeatOffset >= audioManager.instance.bgMusic.clip.length)
+        {
+            Debug.LogError("Music test requires loaded audio (enable Preload Audio Data), Play On Awake and Loop off, Pitch 1, and First Beat Offset inside the clip.");
+            enabled = false;
+            return;
+        }
+
+        double songStartDspTime = previousDspTime + preparationDuration;
+        rhythmStartDspTime = songStartDspTime + firstBeatOffset;
+        // The only music playback entry. Future loop scheduling belongs here.
+        audioManager.instance.bgMusic.Stop();
+        audioManager.instance.bgMusic.PlayScheduled(songStartDspTime);
+        musicScheduled = true;
         processedRhythmTime = previousDspTime - rhythmStartDspTime;
 
         // Negative preparation time reaches the same while-loop boundary as later slots.
@@ -161,6 +191,7 @@ public class rhythmSystem : MonoBehaviour
 
     private void OnDisable()
     {
+        StopMusic();
         InputSystem.onBeforeUpdate -= CaptureInputUpdateTime;
         pendingInputPlayers.Clear();
         pendingInputTimes.Clear();
@@ -176,16 +207,41 @@ public class rhythmSystem : MonoBehaviour
         double inputTime = Time.realtimeSinceStartupAsDouble;
         double dspTime = AudioSettings.dspTime;
 
-        // Wait for a forward DSP sample instead of assigning paused audio a moving clock.
-        if (inputTime > currentInputTime && dspTime > currentDspTime)
+        // Repeated raw DSP samples must not freeze input processing or the indicator.
+        if (inputTime > currentInputTime)
         {
+            currentDspTime = GetSmoothedDspTime(inputTime, dspTime);
             currentInputTime = inputTime;
-            currentDspTime = dspTime;
         }
+    }
+
+    private double GetSmoothedDspTime(double inputTime, double rawDspTime)
+    {
+        double elapsed = inputTime - currentInputTime;
+        double predictedDspTime = currentDspTime + elapsed;
+        double correction = (rawDspTime - predictedDspTime) *
+            (1.0 - Math.Exp(-elapsed / dspSmoothingDuration));
+        double correctionLimit = elapsed * maxDspCorrectionRatio;
+        correction = Math.Max(-correctionLimit, Math.Min(correctionLimit, correction));
+        return predictedDspTime + correction;
+    }
+
+    private void StopMusic()
+    {
+        if (!musicScheduled)
+        {
+            return;
+        }
+        if (audioManager.instance != null && audioManager.instance.bgMusic != null)
+        {
+            audioManager.instance.bgMusic.Stop();
+        }
+        musicScheduled = false;
     }
 
     private double MapInputTimeToDsp(double inputTime)
     {
+        // Interpolate the already published smoothed endpoints, never refit old input.
         double progress = (inputTime - previousInputTime) / (currentInputTime - previousInputTime);
         return previousDspTime + progress * (currentDspTime - previousDspTime);
     }
@@ -195,6 +251,7 @@ public class rhythmSystem : MonoBehaviour
     {
         if (turnManager.instance.turn == turnManager.turns.end)
         {
+            StopMusic();
             pendingInputPlayers.Clear();
             pendingInputTimes.Clear();
             if (turnStatusText != null)
@@ -241,6 +298,7 @@ public class rhythmSystem : MonoBehaviour
                 CheckMissedBeats((currentBeatIndex + 1) * beatInterval);
                 if (turnManager.instance.turn == turnManager.turns.end)
                 {
+                    StopMusic();
                     pendingInputPlayers.Clear();
                     pendingInputTimes.Clear();
                     return;
@@ -274,6 +332,7 @@ public class rhythmSystem : MonoBehaviour
             CheckMissedBeats(currentBeatIndex * beatInterval + beatTimer);
             if (turnManager.instance.turn == turnManager.turns.end)
             {
+                StopMusic();
                 pendingInputPlayers.Clear();
                 pendingInputTimes.Clear();
                 return;
@@ -290,6 +349,7 @@ public class rhythmSystem : MonoBehaviour
 
             if (turnManager.instance.turn == turnManager.turns.end)
             {
+                StopMusic();
                 pendingInputPlayers.Clear();
                 pendingInputTimes.Clear();
                 return;
