@@ -34,10 +34,8 @@ public class turnManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //start in waiting
-        //turn = turns.waiting; //WE WILL WAIT A FEW SECONDS IN THE BEGINNING BEFORE STARTING
-
-        turn = turns.player1Record; //FOR TESTING PURPOSES, START DIRECTLY WITH PLAYER 1 RESPOND
+        // RhythmSystem owns the DSP preparation interval before the first turn.
+        turn = turns.waiting;
 
         StartCurrentTurn();
     }
@@ -52,6 +50,10 @@ public class turnManager : MonoBehaviour
     {
         switch (turn)
         {
+            case turns.waiting:
+                turn = turns.player1Record;
+                StartCurrentTurn();
+                break;
 
             case turns.player1Record:
                 turn = turns.player2Respond;

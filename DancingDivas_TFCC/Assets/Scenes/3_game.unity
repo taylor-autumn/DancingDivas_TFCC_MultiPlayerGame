@@ -2728,7 +2728,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1bf66489e98e13408266de1d240c9fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::audioManager
-  bgMusic: {fileID: 0}
+  bgMusic: {fileID: 2085194719}
   fx: {fileID: 154912512}
   placeholder: {fileID: 0}
 --- !u!1 &942018086
@@ -3257,7 +3257,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
   m_Actions: {fileID: -944628639613478452, guid: b6dcf87e1c9aa004b9d6f6b236c98851, type: 3}
-  m_NotificationBehavior: 0
+  m_NotificationBehavior: 2
   m_UIInputModule: {fileID: 0}
   m_DeviceLostEvent:
     m_PersistentCalls:
@@ -3268,7 +3268,43 @@ MonoBehaviour:
   m_ControlsChangedEvent:
     m_PersistentCalls:
       m_Calls: []
-  m_ActionEvents: []
+  m_ActionEvents:
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1084883051}
+        m_TargetAssemblyTypeName: rhythmSystem, Assembly-CSharp
+        m_MethodName: OnPlayer1Interact
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 36114ac0-aa96-41e0-96f5-967a0e546325
+    m_ActionName: 'Player1Input/Player1Interact[/Keyboard/leftShift]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1084883051}
+        m_TargetAssemblyTypeName: rhythmSystem, Assembly-CSharp
+        m_MethodName: OnPlayer2Interact
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 8418598e-2d4b-4767-a39b-df3b924141f3
+    m_ActionName: 'Player1Input/Player2Interact[/Keyboard/rightShift]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: a9c90c56-8071-436f-9682-fc2421719cbc
+    m_ActionName: 'Player2Input/Interact[/Keyboard/rightShift]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player1Input
@@ -3434,6 +3470,7 @@ MonoBehaviour:
   currentBeatIndex: 0
   player1BeatsMap: 0000000000000000
   player2BeatsMap: 0000000000000000
+  preparationDuration: 2
   successRecordTimeRange: 0.08
   recordAttempted: 0000000000000000
   successRespondTimeRange: 0.1
@@ -6483,12 +6520,12 @@ AudioSource:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2085194718}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 0039ea8723ef433499410b7c73504bfb, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
