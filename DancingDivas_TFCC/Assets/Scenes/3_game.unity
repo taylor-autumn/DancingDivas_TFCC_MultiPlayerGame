@@ -3471,6 +3471,7 @@ MonoBehaviour:
   player1BeatsMap: 0000000000000000
   player2BeatsMap: 0000000000000000
   preparationDuration: 2
+  firstBeatOffset: 0
   successRecordTimeRange: 0.08
   recordAttempted: 0000000000000000
   successRespondTimeRange: 0.1
@@ -6512,7 +6513,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!82 &2085194719
 AudioSource:
   m_ObjectHideFlags: 0
