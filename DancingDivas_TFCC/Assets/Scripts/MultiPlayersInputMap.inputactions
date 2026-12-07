@@ -7,9 +7,18 @@
             "id": "7ec2d9ca-ca70-450f-8b43-b83b449438c6",
             "actions": [
                 {
-                    "name": "Interact",
+                    "name": "Player1Interact",
                     "type": "Button",
                     "id": "36114ac0-aa96-41e0-96f5-967a0e546325",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Player2Interact",
+                    "type": "Button",
+                    "id": "8418598e-2d4b-4767-a39b-df3b924141f3",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -24,7 +33,18 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Interact",
+                    "action": "Player1Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "842c975a-6b02-491f-a787-67d7f83c8262",
+                    "path": "<Keyboard>/rightShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Player2Interact",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
