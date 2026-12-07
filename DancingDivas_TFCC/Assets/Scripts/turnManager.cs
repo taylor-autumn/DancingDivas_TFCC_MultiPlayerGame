@@ -81,15 +81,19 @@ public class turnManager : MonoBehaviour
         switch (turn)
         {
             case turns.player1Record:
+                //put on player 1 spotlight
                 rhythmSystemInstance.StartRecording(turn);
                 break;
             case turns.player1Respond:
+                //put on player 1 spotlight
                 rhythmSystemInstance.StartResponding(turn);
                 break;
             case turns.player2Record:
+                //put on player 2 spotlight
                 rhythmSystemInstance.StartRecording(turn);
                 break;
             case turns.player2Respond:
+                //put on player 1 spotlight
                 rhythmSystemInstance.StartResponding(turn);
                 break;
         }
