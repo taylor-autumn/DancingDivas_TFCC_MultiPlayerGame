@@ -3398,9 +3398,9 @@ MonoBehaviour:
   player2BeatsMap: 0000000000000000
   preparationDuration: 2
   firstBeatOffset: 0
-  successRecordTimeRange: 0.06
+  successRecordTimeRange: 0.085
   recordAttempted: 0000000000000000
-  successRespondTimeRange: 0.07
+  successRespondTimeRange: 0.1
   respondResults: 0000000000000000000000000000000000000000000000000000000000000000
   beatBar: {fileID: 474063387}
   beatIndicator: {fileID: 455333518}
@@ -3423,7 +3423,7 @@ MonoBehaviour:
   audioSource: {fileID: 1084883050}
   beatTic: {fileID: 8300000, guid: f2fbfe32f01729f4b877a84161a15a89, type: 3}
   beatTac: {fileID: 8300000, guid: 0059affd060de984c93ab8bdee077450, type: 3}
-  playMetronome: 0
+  playMetronome: 1
   beatReplay: {fileID: 8300000, guid: ae3baac5502588c4db318e7378e05199, type: 3}
   respondBeat: {fileID: 8300000, guid: 3b762e57b2bc5a241b77888b249b84bf, type: 3}
   successRespondSound: {fileID: 8300000, guid: 823eaa437b7c14b46a28baeabfff7308, type: 3}
