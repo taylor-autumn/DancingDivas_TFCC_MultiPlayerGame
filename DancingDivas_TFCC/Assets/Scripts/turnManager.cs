@@ -3,8 +3,14 @@ using UnityEngine;
 //HANDLES THE SEQUENCE OF TURNS
 public class turnManager : MonoBehaviour
 {
+
+
     public static turnManager instance;
     [SerializeField] private rhythmSystem rhythmSystemInstance;
+
+    [Header("Spotlight Stuff")]
+    public GameObject player1Spotlight;
+    public GameObject player2Spotlight;
 
     public enum turns
     {
@@ -78,26 +84,44 @@ public class turnManager : MonoBehaviour
 
     void StartCurrentTurn()
     {
+        //manage turn
         switch (turn)
         {
             case turns.player1Record:
-                //put on player 1 spotlight
                 rhythmSystemInstance.StartRecording(turn);
+                activateSpotlight("player1");
                 break;
             case turns.player1Respond:
-                //put on player 1 spotlight
                 rhythmSystemInstance.StartResponding(turn);
+                activateSpotlight("player1");
                 break;
             case turns.player2Record:
-                //put on player 2 spotlight
                 rhythmSystemInstance.StartRecording(turn);
+                activateSpotlight("player2");
                 break;
             case turns.player2Respond:
-                //put on player 1 spotlight
                 rhythmSystemInstance.StartResponding(turn);
+                activateSpotlight("player2");
                 break;
         }
     }
 
+    public void activateSpotlight(string playerTurn)
+    {
+        if (playerTurn == "player1")
+        {
+            player1Spotlight.SetActive(true);
+            if (player2Spotlight.activeSelf) player2Spotlight.SetActive(false);
+        }
+        else if (playerTurn == "player2")
+        {
+            player2Spotlight.SetActive(true);
+            if (player1Spotlight.activeSelf) player1Spotlight.SetActive(false);
+        }
+        else
+        {
+            Debug.LogError("Misinput in activateSpotlight function");
+        }
+    }
 
 }

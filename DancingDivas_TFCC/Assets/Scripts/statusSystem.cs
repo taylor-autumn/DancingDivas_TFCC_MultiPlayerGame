@@ -27,7 +27,10 @@ public class statusSystem : MonoBehaviour
     public Sprite brokenHeart;
 
     [Header("Material/Shader Stuff")]
-    public Material shaderMaterial;
+    public Material player1ShaderMaterial;
+    public Material player2ShaderMaterial;
+    public Material heartShaderMaterial;
+    public Material defaultShaderMaterial;
 
     [Header("Stamina Slider Stuff")]
     public Slider player1StaminaSlider;
@@ -57,6 +60,7 @@ public class statusSystem : MonoBehaviour
             {
                 player1Lives--; //subtract the total num of lives
                 updateHeartImg(player1Hearts, player1HeartsIndex);
+
                 //update index now, if not already at count
                 if (player1HeartsIndex != player1Hearts.Count - 1)
                 {
@@ -162,7 +166,8 @@ public class statusSystem : MonoBehaviour
         Image heartImg = heartList[heartListIndex].GetComponent<Image>();
         Animator heartAnim = heartList[heartListIndex].GetComponent<Animator>();
 
-        StartCoroutine(flashMaterial(heartImg,0.2f));
+        //flash the heart
+        StartCoroutine(flashMaterial(heartShaderMaterial, heartImg, 0.2f));
 
         //update its script so it will keep track of if it is alive or dead for the beating animation in danceAnim
         heartStatus heartStatus = heartImg.gameObject.GetComponent<heartStatus>();
@@ -175,10 +180,11 @@ public class statusSystem : MonoBehaviour
         heartAnim.enabled = true;
     }
 
-    public IEnumerator flashMaterial(Image image, float time)
+    public IEnumerator flashMaterial(Material materialType, Image image, float time)
     {
-        shaderMaterial.SetTexture("_BaseMap", image.mainTexture);
-        image.material = shaderMaterial;
+
+        materialType.SetTexture("_BaseMap", image.mainTexture);
+        image.material = materialType;
         yield return new WaitForSeconds(time);
         image.material = null;
 
