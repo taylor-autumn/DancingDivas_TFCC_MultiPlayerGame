@@ -8,6 +8,10 @@ using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 //HANDLES CHARACTER DANCE ANIMATION
 public class characterDanceAnimation : MonoBehaviour
 {
+    [Header("Flash speed")]
+    public float player1FlashTime;
+    public float player2FlashTime;
+
     [Header("Player 1")]
     public Sprite player1IdleSprite;
     public Sprite player1StunSprite;
@@ -201,7 +205,11 @@ public class characterDanceAnimation : MonoBehaviour
             player1Coroutine = StartCoroutine(stunMotion("player1"));
             //set to idle sprite
             player1Sprite.sprite = player1StunSprite;
-            //CHAR PLAY STUN FRESA SOUND========================================
+
+            //flash the girl
+            StartCoroutine(statusSystem.instance.flashMaterial(statusSystem.instance.player1ShaderMaterial, player1Sprite, player1FlashTime));
+
+            //CHAR PLAY STUN FRESA SOUND=================================================
         }
         else if (playerName == "player2")
         {
@@ -214,7 +222,11 @@ public class characterDanceAnimation : MonoBehaviour
             player2Coroutine = StartCoroutine(stunMotion("player2"));
             //set to idle sprite;
             player2Sprite.sprite = player2StunSprite;
-            //CHAR PLAY STUN LIMONA SOUND========================================
+
+            //flash the girl
+            StartCoroutine(statusSystem.instance.flashMaterial(statusSystem.instance.player2ShaderMaterial, player2Sprite, player2FlashTime));
+
+            //CHAR PLAY STUN LIMONA SOUND=================================================
         }
         else
         {

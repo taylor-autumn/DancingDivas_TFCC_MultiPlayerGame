@@ -2299,6 +2299,7 @@ MonoBehaviour:
   player2Dead: 0
   fullHeart: {fileID: 21300000, guid: ffab0b4cc46a2453e8498e033570c053, type: 3}
   brokenHeart: {fileID: 21300000, guid: c3a7831bba43c45c9b95853947c16927, type: 3}
+  shaderMaterial: {fileID: 2100000, guid: 78624641ec4427d4899e2926c108b06a, type: 2}
   player1StaminaSlider: {fileID: 204388398}
   player2StaminaSlider: {fileID: 546777012}
   loseHeartSound: {fileID: 8300000, guid: 7da697760c903734991023d1816f885e, type: 3}
