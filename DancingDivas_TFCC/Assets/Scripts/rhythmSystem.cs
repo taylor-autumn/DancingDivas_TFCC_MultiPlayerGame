@@ -88,7 +88,9 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private RectTransform beatEndPoint;
 
     [Header("Beat Icons")]
-    [SerializeField] private Sprite recordSuccessSprite;
+    [UnityEngine.Serialization.FormerlySerializedAs("recordSuccessSprite")]
+    [SerializeField] private Sprite recordSuccessSpritePlayer1;
+    [SerializeField] private Sprite recordSuccessSpritePlayer2;
     [SerializeField] private Sprite recordMissSprite;
     [SerializeField] private Sprite respondMissSprite;
 
@@ -937,6 +939,18 @@ public class rhythmSystem : MonoBehaviour
 
     void ShowBeatsMap(bool[] playerBeatMap)
     {
+        // Response targets retain the sprite of the player who recorded them.
+        Sprite recordSuccessSprite;
+        if (turnManager.instance.turn == turnManager.turns.player1Record ||
+            turnManager.instance.turn == turnManager.turns.player2Respond)
+        {
+            recordSuccessSprite = recordSuccessSpritePlayer1;
+        }
+        else
+        {
+            recordSuccessSprite = recordSuccessSpritePlayer2;
+        }
+
         for (int i = 0; i < playerBeatMap.Length; i++)
         {
             // Reset both properties so a previous phase's failure sprite cannot remain.
