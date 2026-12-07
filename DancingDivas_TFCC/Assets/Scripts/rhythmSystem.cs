@@ -104,8 +104,21 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip beatTic;
     [SerializeField] private AudioClip beatTac;
+    [SerializeField] private bool playMetronome = true;
     [SerializeField] private AudioClip beatReplay;
+    [SerializeField] private AudioClip respondBeat;
     [SerializeField] private AudioClip successRespondSound;
+
+    [Header("Intro and Loop Music")]
+    [SerializeField] private AudioClip introClip;
+    [SerializeField] private AudioClip loopClip;
+    [SerializeField] private AudioSource loopSourceA;
+    [SerializeField] private AudioSource loopSourceB;
+    [SerializeField] private float introToLoopDuration = 96f;
+    [SerializeField] private float loopInterval = 80f;
+    [SerializeField] private float musicScheduleAhead = 1f;
+    private double nextLoopDspTime;
+    private bool useLoopSourceA;
 
 
 
@@ -148,27 +161,52 @@ public class rhythmSystem : MonoBehaviour
         currentInputTime = previousInputTime;
         currentDspTime = previousDspTime;
         if (audioManager.instance == null || audioManager.instance.bgMusic == null ||
-            audioManager.instance.bgMusic == audioSource || audioManager.instance.bgMusic.clip == null)
+            loopSourceA == null || loopSourceB == null || introClip == null || loopClip == null)
         {
-            Debug.LogError("Assign a separate music AudioSource with an AudioClip to audioManager.bgMusic.");
+            Debug.LogError("Assign Intro Clip, Loop Clip, audioManager.bgMusic, Loop Source A and Loop Source B.");
             enabled = false;
             return;
         }
-        if (audioManager.instance.bgMusic.clip.loadState != AudioDataLoadState.Loaded ||
+        if (audioManager.instance.bgMusic == audioSource || loopSourceA == audioSource || loopSourceB == audioSource ||
+            audioManager.instance.bgMusic == audioManager.instance.fx ||
+            loopSourceA == audioManager.instance.fx || loopSourceB == audioManager.instance.fx ||
+            loopSourceA == loopSourceB || loopSourceA == audioManager.instance.bgMusic ||
+            loopSourceB == audioManager.instance.bgMusic ||
+            !audioManager.instance.bgMusic.isActiveAndEnabled || !loopSourceA.isActiveAndEnabled || !loopSourceB.isActiveAndEnabled ||
             audioManager.instance.bgMusic.playOnAwake || audioManager.instance.bgMusic.loop ||
-            audioManager.instance.bgMusic.pitch != 1f ||
-            firstBeatOffset >= audioManager.instance.bgMusic.clip.length)
+            loopSourceA.playOnAwake || loopSourceA.loop || loopSourceB.playOnAwake || loopSourceB.loop ||
+            audioManager.instance.bgMusic.pitch != 1f || loopSourceA.pitch != 1f || loopSourceB.pitch != 1f)
         {
-            Debug.LogError("Music test requires loaded audio (enable Preload Audio Data), Play On Awake and Loop off, Pitch 1, and First Beat Offset inside the clip.");
+            Debug.LogError("Music requires three distinct active AudioSources, separate from FX, with Play On Awake and Loop off and Pitch 1.");
+            enabled = false;
+            return;
+        }
+        if (float.IsNaN(introToLoopDuration) || float.IsInfinity(introToLoopDuration) || introToLoopDuration <= 0 ||
+            float.IsNaN(loopInterval) || float.IsInfinity(loopInterval) || loopInterval <= 0 ||
+            float.IsNaN(musicScheduleAhead) || float.IsInfinity(musicScheduleAhead) || musicScheduleAhead <= 0 ||
+            musicScheduleAhead >= introToLoopDuration || musicScheduleAhead >= loopInterval ||
+            preparationDuration < musicScheduleAhead || firstBeatOffset >= introToLoopDuration ||
+            introClip.loadState != AudioDataLoadState.Loaded || loopClip.loadState != AudioDataLoadState.Loaded ||
+            introClip.length < introToLoopDuration || loopClip.length < loopInterval ||
+            loopClip.length > 2.0 * loopInterval - musicScheduleAhead)
+        {
+            Debug.LogError("Music requires loaded clips (Preload Audio Data), positive finite timing, preparation >= schedule ahead, and first beat before the Intro transition. Intro must cover the transition; Loop length must be between Loop Interval and 2 * Loop Interval - Schedule Ahead so its tail ends before that source is reused.");
             enabled = false;
             return;
         }
 
         double songStartDspTime = previousDspTime + preparationDuration;
         rhythmStartDspTime = songStartDspTime + firstBeatOffset;
-        // The only music playback entry. Future loop scheduling belongs here.
+        // Intro starts once. Loop scheduling stays in ScheduleLoopMusic, never in turn or input methods.
         audioManager.instance.bgMusic.Stop();
+        loopSourceA.Stop();
+        loopSourceB.Stop();
+        audioManager.instance.bgMusic.clip = introClip;
+        loopSourceA.clip = loopClip;
+        loopSourceB.clip = loopClip;
         audioManager.instance.bgMusic.PlayScheduled(songStartDspTime);
+        nextLoopDspTime = songStartDspTime + introToLoopDuration;
+        useLoopSourceA = true;
         musicScheduled = true;
         processedRhythmTime = previousDspTime - rhythmStartDspTime;
 
@@ -228,6 +266,40 @@ public class rhythmSystem : MonoBehaviour
         return predictedDspTime + correction;
     }
 
+    private void ScheduleLoopMusic()
+    {
+        if (!musicScheduled)
+        {
+            return;
+        }
+
+        // Schedule against the raw audio clock; never reset the continuous gameplay clock.
+        double dspTime = AudioSettings.dspTime;
+        if (dspTime >= nextLoopDspTime)
+        {
+            // A stall longer than the lead time cannot be repaired seamlessly.
+            // Skip missed starts instead of shifting every later loop off the beat grid.
+            double missedLoops = Math.Floor((dspTime - nextLoopDspTime) / loopInterval) + 1;
+            nextLoopDspTime += missedLoops * loopInterval;
+            Debug.LogWarning("Missed a music scheduling deadline. Skipped to the next original loop boundary; check long stalls or increase Music Schedule Ahead.");
+        }
+        if (nextLoopDspTime - dspTime > musicScheduleAhead)
+        {
+            return;
+        }
+
+        if (useLoopSourceA)
+        {
+            loopSourceA.PlayScheduled(nextLoopDspTime);
+        }
+        else
+        {
+            loopSourceB.PlayScheduled(nextLoopDspTime);
+        }
+        useLoopSourceA = !useLoopSourceA;
+        nextLoopDspTime += loopInterval;
+    }
+
     private void StopMusic()
     {
         if (!musicScheduled)
@@ -237,6 +309,14 @@ public class rhythmSystem : MonoBehaviour
         if (audioManager.instance != null && audioManager.instance.bgMusic != null)
         {
             audioManager.instance.bgMusic.Stop();
+        }
+        if (loopSourceA != null)
+        {
+            loopSourceA.Stop();
+        }
+        if (loopSourceB != null)
+        {
+            loopSourceB.Stop();
         }
         musicScheduled = false;
     }
@@ -262,6 +342,8 @@ public class rhythmSystem : MonoBehaviour
             }
             return;
         }
+
+        ScheduleLoopMusic();
 
         if (currentInputTime <= previousInputTime || currentDspTime <= previousDspTime)
         {
@@ -309,25 +391,28 @@ public class rhythmSystem : MonoBehaviour
                 beatTimer = Math.Max(0, beatTimer - beatInterval);
                 BeatsCounting();
 
-                if (currentBeatIndex % 2 == 0)
-                {
-                    if (!characterDanceAnimationInstance.player1InCoroutine)
-                        characterDanceAnimationInstance.idle("player1");
-
-                    if (!characterDanceAnimationInstance.player2InCoroutine)
-                        characterDanceAnimationInstance.idle("player2");
-                }
-
                 if (currentBeatIndex == 0)
                 {
                     turnManager.instance.NextTurn();
                 }
 
                 var currentTurn = turnManager.instance.turn;
-                if (currentTurn == turnManager.turns.player1Respond || currentTurn == turnManager.turns.player2Respond)
+                // At a phase boundary, use the new turn before deciding who can idle.
+                if (currentBeatIndex % 2 == 0)
                 {
-                    ReplayBeatsMap(targetBeatsMap);
+                    if (currentTurn != turnManager.turns.player1Respond &&
+                        !characterDanceAnimationInstance.player1InCoroutine)
+                    {
+                        characterDanceAnimationInstance.idle("player1");
+                    }
+
+                    if (currentTurn != turnManager.turns.player2Respond &&
+                        !characterDanceAnimationInstance.player2InCoroutine)
+                    {
+                        characterDanceAnimationInstance.idle("player2");
+                    }
                 }
+
             }
 
             // Strict expiry leaves an input exactly at the deadline eligible.
@@ -390,6 +475,12 @@ public class rhythmSystem : MonoBehaviour
     private void BeatsCounting()
     {
         currentBeatIndex = (currentBeatIndex + 1) % (meterNumerator * 2);
+
+        // Muting the metronome must not stop beat counting or turn changes.
+        if (!playMetronome)
+        {
+            return;
+        }
 
         if (currentBeatIndex == 0)
         {
@@ -649,7 +740,14 @@ public class rhythmSystem : MonoBehaviour
         else if (firstTarget)
         {
             firstBeatResult = ResponseResult.Hit;
-            audioSource.PlayOneShot(successRespondSound);
+            if (nextTurn == turnManager.turns.player2Respond)
+            {
+                PlayResponseSound(player1BeatsMap, true);
+            }
+            else
+            {
+                PlayResponseSound(player2BeatsMap, true);
+            }
         }
         else
         {
@@ -705,17 +803,6 @@ public class rhythmSystem : MonoBehaviour
 
     }
 
-    void ReplayBeatsMap(bool[] playerBeatMap)
-    {
-        //print(string.Join(", ", player1BeatsMap));
-        if (playerBeatMap[currentBeatIndex])
-        {
-            audioSource.PlayOneShot(beatReplay);
-        }
-
-
-    }
-
     void RespondBeatsMap(bool[] playerBeatMap)
     {
         int index = currentBeatIndex;
@@ -767,6 +854,34 @@ public class rhythmSystem : MonoBehaviour
             characterDanceAnimationInstance.dance("player2");
         }
         //Successful response
+        PlayResponseSound(playerBeatMap, false);
+    }
+
+    private void PlayResponseSound(bool[] playerBeatMap, bool firstBeat)
+    {
+        for (int i = 0; i < playerBeatMap.Length; i++)
+        {
+            if (firstBeat)
+            {
+                // The early first target is already hit; results still belong to the old phase.
+                if (i > 0 && playerBeatMap[i])
+                {
+                    audioSource.PlayOneShot(respondBeat);
+                    return;
+                }
+            }
+            else
+            {
+                if (respondResults[i] == ResponseResult.Miss ||
+                    (playerBeatMap[i] && respondResults[i] != ResponseResult.Hit))
+                {
+                    audioSource.PlayOneShot(respondBeat);
+                    return;
+                }
+            }
+        }
+
+        // All targets are complete with no mistakes up to this input.
         audioSource.PlayOneShot(successRespondSound);
     }
 

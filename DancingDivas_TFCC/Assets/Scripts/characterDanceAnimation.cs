@@ -14,6 +14,7 @@ public class characterDanceAnimation : MonoBehaviour
     public List<Sprite> player1DanceMoves;
     public Image player1Sprite;
     public bool player1InCoroutine = false;
+    private Coroutine player1Coroutine;
     public Vector3 player1OriginalPosition;
     public Vector3 player1OriginalScale;
     public RectTransform play1RT;
@@ -24,6 +25,7 @@ public class characterDanceAnimation : MonoBehaviour
     public List<Sprite> player2DanceMoves;
     public Image player2Sprite;
     public bool player2InCoroutine = false;
+    private Coroutine player2Coroutine;
     public Vector3 player2OriginalPosition;
     public Vector3 player2OriginalScale;
     public RectTransform play2RT;
@@ -129,7 +131,7 @@ public class characterDanceAnimation : MonoBehaviour
                 resetPlayer("player1");
             }
             //print("player 1 idle");
-            StartCoroutine(idleMotion("player1"));
+            player1Coroutine = StartCoroutine(idleMotion("player1"));
             //set to idle sprite
             player1Sprite.sprite = player1IdleSprite;
         }
@@ -141,7 +143,7 @@ public class characterDanceAnimation : MonoBehaviour
                 resetPlayer("player2");
             }
             //print("player 2 idle");
-            StartCoroutine(idleMotion("player2"));
+            player2Coroutine = StartCoroutine(idleMotion("player2"));
             //set to idle sprite;
             player2Sprite.sprite = player2IdleSprite;
         }
@@ -161,7 +163,7 @@ public class characterDanceAnimation : MonoBehaviour
                 resetPlayer("player1");
             }
             //print("player 1 dancing");
-            StartCoroutine(danceMotion("player1", player1Sprite));
+            player1Coroutine = StartCoroutine(danceMotion("player1", player1Sprite));
             Sprite currentSprite = player1Sprite.sprite;
             Sprite newMove = getDanceMove(player1DanceMoves, currentSprite);
             player1Sprite.sprite = newMove;
@@ -174,7 +176,7 @@ public class characterDanceAnimation : MonoBehaviour
                 resetPlayer("player2");
             }
             //print("player 2 dancing");
-            StartCoroutine(danceMotion("player2", player2Sprite));
+            player2Coroutine = StartCoroutine(danceMotion("player2", player2Sprite));
             Sprite currentSprite = player2Sprite.sprite;
             Sprite newMove = getDanceMove(player2DanceMoves, currentSprite);
             player2Sprite.sprite = newMove;
@@ -196,7 +198,7 @@ public class characterDanceAnimation : MonoBehaviour
                 resetPlayer("player1");
             }
             //print("STUN player 1");
-            StartCoroutine(stunMotion("player1"));
+            player1Coroutine = StartCoroutine(stunMotion("player1"));
             //set to idle sprite
             player1Sprite.sprite = player1StunSprite;
             //CHAR PLAY STUN FRESA SOUND========================================
@@ -209,7 +211,7 @@ public class characterDanceAnimation : MonoBehaviour
                 resetPlayer("player2");
             }
             //print("STUN player 2");
-            StartCoroutine(stunMotion("player2"));
+            player2Coroutine = StartCoroutine(stunMotion("player2"));
             //set to idle sprite;
             player2Sprite.sprite = player2StunSprite;
             //CHAR PLAY STUN LIMONA SOUND========================================
@@ -289,8 +291,16 @@ public class characterDanceAnimation : MonoBehaviour
         }
 
         //no longer in bool
-        if (playerName == "player1") player1InCoroutine = false;
-        else player2InCoroutine = false;
+        if (playerName == "player1")
+        {
+            player1InCoroutine = false;
+            player1Coroutine = null;
+        }
+        else
+        {
+            player2InCoroutine = false;
+            player2Coroutine = null;
+        }
 
     }
 
@@ -411,8 +421,16 @@ public class characterDanceAnimation : MonoBehaviour
         }
 
         //no longer in bool
-        if (playerName == "player1") player1InCoroutine = false;
-        else player2InCoroutine = false;
+        if (playerName == "player1")
+        {
+            player1InCoroutine = false;
+            player1Coroutine = null;
+        }
+        else
+        {
+            player2InCoroutine = false;
+            player2Coroutine = null;
+        }
 
     }
 
@@ -477,22 +495,40 @@ public class characterDanceAnimation : MonoBehaviour
         }
 
         //no longer in bool
-        if (playerName == "player1") player1InCoroutine = false;
-        else player2InCoroutine = false;
+        if (playerName == "player1")
+        {
+            player1InCoroutine = false;
+            player1Coroutine = null;
+        }
+        else
+        {
+            player2InCoroutine = false;
+            player2Coroutine = null;
+        }
     }
     void resetPlayer(string playerName)
     {
         if (playerName == "player1")
         {
+            if (player1Coroutine != null)
+            {
+                StopCoroutine(player1Coroutine);
+                player1Coroutine = null;
+            }
+            player1InCoroutine = false;
             play1RT.anchoredPosition = player1OriginalPosition;
             play1RT.localScale = player1OriginalScale;
-            StopCoroutine(danceMotion("player1", player1Sprite));
         }
         else if (playerName == "player2")
         {
+            if (player2Coroutine != null)
+            {
+                StopCoroutine(player2Coroutine);
+                player2Coroutine = null;
+            }
+            player2InCoroutine = false;
             play2RT.anchoredPosition = player2OriginalPosition;
             play2RT.localScale = player2OriginalScale;
-            StopCoroutine(danceMotion("player2", player2Sprite)); //stop if in it already
         }
         else
         {
