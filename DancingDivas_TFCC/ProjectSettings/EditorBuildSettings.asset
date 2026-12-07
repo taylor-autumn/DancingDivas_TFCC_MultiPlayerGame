@@ -15,10 +15,10 @@ EditorBuildSettings:
     path: Assets/Scenes/3_game.unity
     guid: de855399d71629847b938ff847c43d54
   - enabled: 1
-    path: Assets/Scenes/4_lose.unity
+    path: Assets/Scenes/04_player1Win.unity
     guid: 8145cadc90f324a469556646fb18915b
   - enabled: 1
-    path: Assets/Scenes/5_win.unity
+    path: Assets/Scenes/05_player2Win.unity
     guid: 713ab3cb89a5a9549b9f7621518df810
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 7991aeec90d11b543a90b34dd2e2cc7d, type: 2}
