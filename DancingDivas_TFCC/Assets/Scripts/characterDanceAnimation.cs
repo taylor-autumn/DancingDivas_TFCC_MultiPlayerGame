@@ -110,17 +110,17 @@ public class characterDanceAnimation : MonoBehaviour
         //    idle("player2"); //ideally this will be called ONCE every beat, this is just temporary
         //}
 
-        //if (Input.GetKeyDown(KeyCode.LeftAlt))
-        //{
-        //    //player 1 stun
-        //    stun("player1");
-        //}
+        if (Input.GetKeyDown(KeyCode.LeftAlt))
+        {
+            //player 1 stun
+            stun("player1");
+        }
 
-        //if (Input.GetKeyDown(KeyCode.RightAlt))
-        //{
-        //    //player 2 stun
-        //    stun("player2");
-        //}
+        if (Input.GetKeyDown(KeyCode.RightAlt))
+        {
+            //player 2 stun
+            stun("player2");
+        }
 
     }
 

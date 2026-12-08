@@ -52,6 +52,7 @@ public class gameManager : MonoBehaviour
         // Capture the result once so later frames cannot overwrite it or reopen the panel.
         resultShown = true;
         winner = "";
+        turnManager.instance.turnText.text = "";
         endReason = "Winner unavailable: the end state does not identify a single valid loss.";
 
         if (statusSystem.instance.player1Dead && !statusSystem.instance.player2Dead &&
