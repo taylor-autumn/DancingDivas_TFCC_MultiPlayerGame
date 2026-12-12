@@ -182,7 +182,6 @@ public class statusSystem : MonoBehaviour
 
     public IEnumerator flashMaterial(Material materialType, Image image, float time)
     {
-
         materialType.SetTexture("_BaseMap", image.mainTexture);
         image.material = materialType;
         yield return new WaitForSeconds(time);

@@ -25,9 +25,35 @@ public class PlayerReadyManager : MonoBehaviour
         fresaButton.onClick.AddListener(ToggleFresa);
         lemonaButton.onClick.AddListener(ToggleLemona);
 
-        fresaReadyText.text = "NOT READY";
-        lemonaReadyText.text = "NOT READY";
+        fresaReadyText.text = "CLICK WHEN READY";
+        lemonaReadyText.text = "CLICK WHEN READY";
+
+
     }
+
+    //FOR FAI======================
+
+    //playerNameInfo.instance.playeyr1Name=fresaInput.text;
+    //playerNameInfo.instance.player2Name=limonaInput.text;
+
+    //should NOT be able to start unless there is a name inputted, maybe put like an error sound in the ready function,
+    //if they haven't inputted their name play error sound, if they have and then they press ready, play good sound
+
+    //sound for when the game is officially starting, like a short success sound fx
+
+    //HOW TO PLAY DIRECTIONS:
+    //Player 1 LShift to dance
+    //player 2 RShift to dance.
+
+    //HOW TO PLAY
+    //use pixelta font
+
+    //on your turn, record a beat, then the next player has to repeat that beat and then record their own beat and so on
+    //dont be off beat or miss a beat because it'll cost you a heart
+    
+    //dancing costs stamina, dont' run out of stamina before your opponent!
+
+    //DANCE UNTIL YOU DIE
 
     public void ToggleFresa()
     {
@@ -36,7 +62,7 @@ public class PlayerReadyManager : MonoBehaviour
 
         fresaReady = !fresaReady;
 
-        fresaReadyText.text = fresaReady ? "READY!" : "NOT READY";
+        fresaReadyText.text = fresaReady ? "READY!" : "CLICK WHEN READY";
         fresaInput.interactable = !fresaReady;
 
         CheckReady();
@@ -49,8 +75,10 @@ public class PlayerReadyManager : MonoBehaviour
 
         lemonaReady = !lemonaReady;
 
-        lemonaReadyText.text = lemonaReady ? "READY!" : "NOT READY";
+        lemonaReadyText.text = lemonaReady ? "READY!" : "CLICK WHEN READY";
         lemonaInput.interactable = !lemonaReady;
+
+        //sound for when they click==========================
 
         CheckReady();
     }
@@ -75,6 +103,9 @@ public class PlayerReadyManager : MonoBehaviour
 
     IEnumerator StartGame()
     {
+
+        //maybe like a quick success sound to indicate that they did it
+
         yield return new WaitForSeconds(1f);
 
         SceneManager.LoadScene("3_game");
