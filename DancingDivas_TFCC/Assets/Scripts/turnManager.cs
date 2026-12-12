@@ -6,6 +6,7 @@ using UnityEngine;
 public class turnManager : MonoBehaviour
 {
 
+    
 
     public static turnManager instance;
     [SerializeField] private rhythmSystem rhythmSystemInstance;
@@ -57,6 +58,8 @@ public class turnManager : MonoBehaviour
         StartCurrentTurn();
 
         setInstructionText("waiting");
+
+        
     }
 
     // Update is called once per frame
@@ -154,27 +157,27 @@ public class turnManager : MonoBehaviour
         switch (when)
         {
             case "waiting":
-                turnText.text = "Get ready Player 1!";
+                turnText.text = "Get ready " + playerNameInfo.instance.player1Name;
                 turnText.color = defaultColor;
                 break;
             case "player1Record":
-                turnText.text = "Player 1, record a beat!";
+                turnText.text = playerNameInfo.instance.player1Name + ", record a beat!";
                 turnText.color = player1RecordColor;
                 break;
             case "player1Respond":
-                turnText.text = "Player 1, repeat the beat!";
+                turnText.text = playerNameInfo.instance.player1Name + ", repeat the beat!";
                 turnText.color = player1RespondColor;
                 break;
             case "player2Record":
-                turnText.text = "Player 2, record a beat!";
+                turnText.text = playerNameInfo.instance.player2Name + ", record a beat!";
                 turnText.color = player2RecordColor;
                 break;
             case "player2Respond":
-                turnText.text = "Player 2, repeat the beat!";
+                turnText.text = playerNameInfo.instance.player2Name + ", repeat the beat!";
                 turnText.color = player2RespondColor;
                 break;
             case "error":
-                turnText.text = "Offbeat! You wasted stamina!";
+                turnText.text = "Offbeat! Stamina wasted.";
                 turnText.color = errorColor;
                 break;
             default: 

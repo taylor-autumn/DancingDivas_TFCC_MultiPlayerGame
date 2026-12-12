@@ -6,6 +6,10 @@ using UnityEngine.SceneManagement;
 
 public class gameManager : MonoBehaviour
 {
+    [Header("Player name texts")]
+    public TMP_Text player1NameText;
+    public TMP_Text player2NameText;
+
     [Header("Result UI")]
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private TMP_Text resultText;
@@ -30,6 +34,11 @@ public class gameManager : MonoBehaviour
         {
             resultPanel.SetActive(false);
         }
+
+        //set player names
+        if (playerNameInfo.instance == null) Debug.LogError("playerNameInfo is null");
+        player1NameText.text = playerNameInfo.instance.player1Name;
+        player2NameText.text = playerNameInfo.instance.player2Name;
     }
 
     // Update is called once per frame
@@ -60,13 +69,13 @@ public class gameManager : MonoBehaviour
         {
             if (statusSystem.instance.player1Lives <= 0 && statusSystem.instance.player1Stamina > 0)
             {
-                winner = "Player 2";
-                endReason = "Player 1 ran out of lives.";
+                winner = playerNameInfo.instance.player2Name;
+                endReason = playerNameInfo.instance.player1Name + " ran out of lives.";
             }
             else if (statusSystem.instance.player1Stamina <= 0 && statusSystem.instance.player1Lives > 0)
             {
-                winner = "Player 2";
-                endReason = "Player 1 ran out of stamina.";
+                winner = playerNameInfo.instance.player2Name;
+                endReason = playerNameInfo.instance.player1Name + " ran out of stamina.";
             }
         }
         else if (statusSystem.instance.player2Dead && !statusSystem.instance.player1Dead &&
@@ -74,13 +83,13 @@ public class gameManager : MonoBehaviour
         {
             if (statusSystem.instance.player2Lives <= 0 && statusSystem.instance.player2Stamina > 0)
             {
-                winner = "Player 1";
-                endReason = "Player 2 ran out of lives.";
+                winner = playerNameInfo.instance.player1Name;
+                endReason = playerNameInfo.instance.player2Name + " ran out of lives.";
             }
             else if (statusSystem.instance.player2Stamina <= 0 && statusSystem.instance.player2Lives > 0)
             {
-                winner = "Player 1";
-                endReason = "Player 2 ran out of stamina.";
+                winner = playerNameInfo.instance.player1Name;
+                endReason = playerNameInfo.instance.player2Name + " ran out of stamina.";
             }
         }
 
