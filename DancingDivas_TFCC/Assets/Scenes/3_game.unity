@@ -268,52 +268,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &50651244
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 50651246}
-  - component: {fileID: 50651245}
-  m_Layer: 0
-  m_Name: aiwuwdhai
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &50651245
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 50651244}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 80b3124b636ba3a4bac07eb658215664, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::playerNameInfo
-  player1Name: Beep
-  player2Name: Boop
---- !u!4 &50651246
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 50651244}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.71809, y: 0.61347, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &92524539
 GameObject:
   m_ObjectHideFlags: 0
@@ -3087,6 +3041,12 @@ MonoBehaviour:
   bgMusic: {fileID: 144513240}
   fx: {fileID: 154912512}
   placeholder: {fileID: 0}
+  loopSourceA: {fileID: 0}
+  loopSourceB: {fileID: 0}
+  nextLoopDspTime: 0
+  useLoopSourceA: 0
+  loopInterval: 4
+  timer: 0
 --- !u!1 &986847117
 GameObject:
   m_ObjectHideFlags: 0
@@ -3750,17 +3710,17 @@ MonoBehaviour:
   bpm: 120
   meterNumerator: 4
   meterDenominator: 4
-  recordInputWindow: 0.2
   currentBeatIndex: 0
   player1BeatsMap: 0000000000000000
   player2BeatsMap: 0000000000000000
   preparationDuration: 2
   firstBeatOffset: 0
+  smoothDspTiming: 1
+  enableTimingDiagnostics: 0
   successRecordTimeRange: 0.085
   recordAttempted: 0000000000000000
   successRespondTimeRange: 0.1
   respondResults: 0000000000000000000000000000000000000000000000000000000000000000
-  beatBar: {fileID: 474063387}
   beatIndicator: {fileID: 455333518}
   beatImages:
   - {fileID: 733435657}
@@ -3778,7 +3738,6 @@ MonoBehaviour:
   respondMissSprite: {fileID: 21300000, guid: a8bb8c065cce20e44aa53dbe3eb965de, type: 3}
   turnStatusText: {fileID: 0}
   characterDanceAnimationInstance: {fileID: 486980284}
-  audioSource: {fileID: 1084883050}
   beatTic: {fileID: 8300000, guid: f2fbfe32f01729f4b877a84161a15a89, type: 3}
   beatTac: {fileID: 8300000, guid: 0059affd060de984c93ab8bdee077450, type: 3}
   playMetronome: 1
@@ -3808,12 +3767,12 @@ MonoBehaviour:
   player1Spotlight: {fileID: 42705695}
   player2Spotlight: {fileID: 1366859454}
   turnText: {fileID: 1222973419}
-  player1RecordColor: {r: 1, g: 0.46274513, b: 0.909804, a: 1}
-  player1RespondColor: {r: 0.9803922, g: 0.13725491, b: 0.8078432, a: 1}
+  player1RecordColor: {r: 1, g: 0.5566038, b: 0.8288644, a: 1}
+  player1RespondColor: {r: 1, g: 0.3301887, b: 0.7411257, a: 1}
   player2RecordColor: {r: 1, g: 0.90717655, b: 0.5518868, a: 1}
   player2RespondColor: {r: 1, g: 0.8437652, b: 0, a: 1}
   defaultColor: {r: 0.14901961, g: 1, b: 0.8313726, a: 1}
-  errorColor: {r: 0.6698113, g: 0.18640976, b: 0.18640976, a: 1}
+  errorColor: {r: 1, g: 0, b: 0, a: 1}
   turn: 2
 --- !u!4 &1084883053
 Transform:
@@ -7543,4 +7502,3 @@ SceneRoots:
   - {fileID: 802827674}
   - {fileID: 2085194720}
   - {fileID: 458013116}
-  - {fileID: 50651246}

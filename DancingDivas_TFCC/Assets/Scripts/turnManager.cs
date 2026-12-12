@@ -157,7 +157,7 @@ public class turnManager : MonoBehaviour
         switch (when)
         {
             case "waiting":
-                turnText.text = "Get ready " + playerNameInfo.instance.player1Name;
+                turnText.text = "Get ready " + playerNameInfo.instance.player1Name + "...";
                 turnText.color = defaultColor;
                 break;
             case "player1Record":
@@ -178,6 +178,10 @@ public class turnManager : MonoBehaviour
                 break;
             case "error":
                 turnText.text = "Offbeat! Stamina wasted.";
+                turnText.color = errorColor;
+                break;
+            case "miss":
+                turnText.text = "Ouch!!";
                 turnText.color = errorColor;
                 break;
             default: 

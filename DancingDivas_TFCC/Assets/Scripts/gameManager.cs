@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 //HANDLES WIN LOSE AND GO TO THE NEXT SC STUFF 
 
@@ -11,13 +12,13 @@ public class gameManager : MonoBehaviour
     public TMP_Text player2NameText;
 
     [Header("Result UI")]
-    [SerializeField] private GameObject resultPanel;
-    [SerializeField] private TMP_Text resultText;
+    [SerializeField] private GameObject resultPanel; //don't really need this anymore but I keep it just in case
+    [SerializeField] private TMP_Text resultText; //don't really need this anymore but I keep it just in case
     [SerializeField] private string menuSceneName = "1_menu";
 
     private bool resultShown;
     [SerializeField] private string winner;
-    [SerializeField] private string endReason;
+    [SerializeField] private string endReason; //don't really need this anymore but I keep it just in case
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -52,30 +53,47 @@ public class gameManager : MonoBehaviour
         // Observe the existing end state; statusSystem remains responsible for resource loss.
         if (turnManager.instance.turn == turnManager.turns.end)
         {
-            ShowResult();
+            if (calculateResult() == "player1")
+            {
+                StartCoroutine(goSceneDelayed("04_player1Win"));
+            }
+            else if (calculateResult() == "player2")
+            {
+                StartCoroutine(goSceneDelayed("05_player2Win"));
+            }
+            else
+            {
+                Debug.LogError("Misinput in the setting the winner and going to the end scene stuff");
+            }
         }
     }
 
-    private void ShowResult()
+    public IEnumerator goSceneDelayed(string sceneName)
+    {
+        yield return new WaitForSeconds(0.4f);
+        SceneManager.LoadScene(sceneName);
+    }
+
+    private string calculateResult()
     {
         // Capture the result once so later frames cannot overwrite it or reopen the panel.
         resultShown = true;
         winner = "";
         turnManager.instance.turnText.text = "";
-        endReason = "Winner unavailable: the end state does not identify a single valid loss.";
+        playerNameInfo.instance.winReason = "Winner unavailable: the end state does not identify a single valid loss.";
 
         if (statusSystem.instance.player1Dead && !statusSystem.instance.player2Dead &&
             statusSystem.instance.player2Lives > 0 && statusSystem.instance.player2Stamina > 0)
         {
             if (statusSystem.instance.player1Lives <= 0 && statusSystem.instance.player1Stamina > 0)
             {
-                winner = playerNameInfo.instance.player2Name;
-                endReason = playerNameInfo.instance.player1Name + " ran out of lives.";
+                winner = "player2";
+                playerNameInfo.instance.winReason = playerNameInfo.instance.player1Name + " ran out of lives.";
             }
             else if (statusSystem.instance.player1Stamina <= 0 && statusSystem.instance.player1Lives > 0)
             {
-                winner = playerNameInfo.instance.player2Name;
-                endReason = playerNameInfo.instance.player1Name + " ran out of stamina.";
+                winner = "player2";
+                playerNameInfo.instance.winReason = playerNameInfo.instance.player1Name + " ran out of stamina.";
             }
         }
         else if (statusSystem.instance.player2Dead && !statusSystem.instance.player1Dead &&
@@ -83,33 +101,35 @@ public class gameManager : MonoBehaviour
         {
             if (statusSystem.instance.player2Lives <= 0 && statusSystem.instance.player2Stamina > 0)
             {
-                winner = playerNameInfo.instance.player1Name;
-                endReason = playerNameInfo.instance.player2Name + " ran out of lives.";
+                winner = "player1";
+                playerNameInfo.instance.winReason = playerNameInfo.instance.player2Name + " ran out of lives.";
             }
             else if (statusSystem.instance.player2Stamina <= 0 && statusSystem.instance.player2Lives > 0)
             {
-                winner = playerNameInfo.instance.player1Name;
-                endReason = playerNameInfo.instance.player2Name + " ran out of stamina.";
+                winner = "player1";
+                playerNameInfo.instance.winReason = playerNameInfo.instance.player2Name + " ran out of stamina.";
             }
         }
 
-        if (resultText != null)
-        {
-            if (winner != "")
-            {
-                resultText.text = winner + " Wins!\n" + endReason;
-            }
-            else
-            {
-                resultText.text = "Game Over\n" + endReason;
-            }
-        }
+        //if (resultText != null)
+        //{
+        //    if (winner != "")
+        //    {
+        //        resultText.text = winner + " Wins!\n" + endReason;
+        //    }
+        //    else
+        //    {
+        //        resultText.text = "Game Over\n" + endReason;
+        //    }
+        //}
 
-        // Do not pause time or disable the animation object; the final stun may finish.
-        if (resultPanel != null)
-        {
-            resultPanel.SetActive(true);
-        }
+        //// Do not pause time or disable the animation object; the final stun may finish.
+        //if (resultPanel != null)
+        //{
+        //    resultPanel.SetActive(true);
+        //}
+
+        return winner;
     }
 
     public void RestartGame()
