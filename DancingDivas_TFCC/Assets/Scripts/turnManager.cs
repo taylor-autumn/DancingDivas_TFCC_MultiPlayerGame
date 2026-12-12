@@ -3,8 +3,14 @@ using UnityEngine;
 //HANDLES THE SEQUENCE OF TURNS
 public class turnManager : MonoBehaviour
 {
+
+
     public static turnManager instance;
     [SerializeField] private rhythmSystem rhythmSystemInstance;
+
+    [Header("Spotlight Stuff")]
+    public GameObject player1Spotlight;
+    public GameObject player2Spotlight;
 
     public enum turns
     {
@@ -34,10 +40,8 @@ public class turnManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //start in waiting
-        //turn = turns.waiting; //WE WILL WAIT A FEW SECONDS IN THE BEGINNING BEFORE STARTING
-
-        turn = turns.player1Record; //FOR TESTING PURPOSES, START DIRECTLY WITH PLAYER 1 RESPOND
+        // RhythmSystem owns the DSP preparation interval before the first turn.
+        turn = turns.waiting;
 
         StartCurrentTurn();
     }
@@ -52,6 +56,10 @@ public class turnManager : MonoBehaviour
     {
         switch (turn)
         {
+            case turns.waiting:
+                turn = turns.player1Record;
+                StartCurrentTurn();
+                break;
 
             case turns.player1Record:
                 turn = turns.player2Respond;
@@ -76,22 +84,44 @@ public class turnManager : MonoBehaviour
 
     void StartCurrentTurn()
     {
+        //manage turn
         switch (turn)
         {
             case turns.player1Record:
                 rhythmSystemInstance.StartRecording(turn);
+                activateSpotlight("player1");
                 break;
             case turns.player1Respond:
                 rhythmSystemInstance.StartResponding(turn);
+                activateSpotlight("player1");
                 break;
             case turns.player2Record:
                 rhythmSystemInstance.StartRecording(turn);
+                activateSpotlight("player2");
                 break;
             case turns.player2Respond:
                 rhythmSystemInstance.StartResponding(turn);
+                activateSpotlight("player2");
                 break;
         }
     }
 
+    public void activateSpotlight(string playerTurn)
+    {
+        if (playerTurn == "player1")
+        {
+            player1Spotlight.SetActive(true);
+            if (player2Spotlight.activeSelf) player2Spotlight.SetActive(false);
+        }
+        else if (playerTurn == "player2")
+        {
+            player2Spotlight.SetActive(true);
+            if (player1Spotlight.activeSelf) player1Spotlight.SetActive(false);
+        }
+        else
+        {
+            Debug.LogError("Misinput in activateSpotlight function");
+        }
+    }
 
 }
