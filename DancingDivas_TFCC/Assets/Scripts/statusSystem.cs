@@ -55,6 +55,7 @@ public class statusSystem : MonoBehaviour
         {
             //play the sound
             audioManager.instance.fx.PlayOneShot(loseHeartSound);
+            turnManager.instance.setInstructionText("miss");
 
             if (player == "player1")
             {
