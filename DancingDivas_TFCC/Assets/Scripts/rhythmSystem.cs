@@ -1165,6 +1165,7 @@ public class rhythmSystem : MonoBehaviour
                     else
                     {
                         beatImages[i].sprite = recordMissSprite;
+                        turnManager.instance.setInstructionText("error");//=============================
                     }
                     beatImages[i].enabled = true;
                 }

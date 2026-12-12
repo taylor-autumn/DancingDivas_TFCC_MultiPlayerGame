@@ -8,6 +8,9 @@ public class playerNameInfo : MonoBehaviour
     public string player1Name;
     public string player2Name;
 
+    [Header("Win stuff")]
+    public string winReason;
+
     private void Awake()
     {
         DontDestroyOnLoad(gameObject); //carry through scenes
@@ -20,8 +23,5 @@ public class playerNameInfo : MonoBehaviour
         }
 
         instance = this;
-
     }
-
-
 }
