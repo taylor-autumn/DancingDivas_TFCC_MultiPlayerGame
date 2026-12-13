@@ -1548,6 +1548,11 @@ MonoBehaviour:
   widenAmount: 1.1
   shrinkAmount: 0.85
   bounceAmount: 30
+  danceBounceTime: 0.24
+  danceSquash: 0.12
+  idleBounceTime: 0.42
+  idleSquash: 0.05
+  idleHop: 10
   idleDuration: 0.1
   idleWidenAmount: 1
   idleShrinkAmount: 0.5
@@ -3670,7 +3675,7 @@ MonoBehaviour:
   player2BeatsMap: 0000000000000000
   preparationDuration: 2
   firstBeatOffset: 0
-  gameplayTimingOffsetMs: 50
+  gameplayTimingOffsetMs: 0
   smoothDspTiming: 1
   enableTimingDiagnostics: 1
   successRecordTimeRange: 0.085

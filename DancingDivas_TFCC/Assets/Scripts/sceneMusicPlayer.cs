@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -91,14 +92,14 @@ public class sceneMusicPlayer : MonoBehaviour
             instance = null;
         }
     }
-    private void Start()
+    private IEnumerator Start()
     {
         if (introSource == null || loopSourceA == null || loopSourceB == null ||
             introSource == loopSourceA || introSource == loopSourceB || loopSourceA == loopSourceB)
         {
             Debug.LogError("Scene music requires three different AudioSources: Intro, Loop A and Loop B.");
             enabled = false;
-            return;
+            yield break;
         }
 
         if (!introSource.isActiveAndEnabled || !loopSourceA.isActiveAndEnabled || !loopSourceB.isActiveAndEnabled ||
@@ -110,20 +111,33 @@ public class sceneMusicPlayer : MonoBehaviour
         {
             Debug.LogError("Scene music sources must be active, have clips assigned, use Pitch 1, and disable Play On Awake and Loop. Loop A and B must use the same clip.");
             enabled = false;
-            return;
+            yield break;
+        }
+
+        // WebGL can still be decoding preloaded clips when Start runs.
+        while (introSource.clip.loadState != AudioDataLoadState.Loaded ||
+            loopSourceA.clip.loadState != AudioDataLoadState.Loaded)
+        {
+            if (introSource.clip.loadState == AudioDataLoadState.Failed ||
+                loopSourceA.clip.loadState == AudioDataLoadState.Failed)
+            {
+                Debug.LogError($"Music audio failed to load: {introSource.clip.name} ({introSource.clip.loadState}), {loopSourceA.clip.name} ({loopSourceA.clip.loadState}).");
+                enabled = false;
+                yield break;
+            }
+            yield return null;
         }
 
         if (float.IsNaN(introDuration) || float.IsInfinity(introDuration) || introDuration <= 0 ||
             float.IsNaN(loopDuration) || float.IsInfinity(loopDuration) || loopDuration <= 0 ||
             float.IsNaN(scheduleAhead) || float.IsInfinity(scheduleAhead) || scheduleAhead <= 0 ||
             scheduleAhead >= introDuration || scheduleAhead >= loopDuration ||
-            introSource.clip.loadState != AudioDataLoadState.Loaded || loopSourceA.clip.loadState != AudioDataLoadState.Loaded ||
             introSource.clip.length < introDuration || loopSourceA.clip.length < loopDuration ||
             loopSourceA.clip.length > 2.0 * loopDuration - scheduleAhead)
         {
-            Debug.LogError("Scene music requires loaded clips (enable Preload Audio Data), positive finite durations, and Schedule Ahead shorter than both durations. Intro must cover Intro Duration; Loop length must be between Loop Duration and 2 * Loop Duration - Schedule Ahead so its tail ends before the source is reused.");
+            Debug.LogError("Scene music requires positive finite durations, and Schedule Ahead shorter than both durations. Intro must cover Intro Duration; Loop length must be between Loop Duration and 2 * Loop Duration - Schedule Ahead so its tail ends before the source is reused.");
             enabled = false;
-            return;
+            yield break;
         }
 
         introSource.Stop();
@@ -170,6 +184,7 @@ public class sceneMusicPlayer : MonoBehaviour
 
     private void OnDisable()
     {
+        StopAllCoroutines(); // Cancel pending startup if disabled while audio loads.
         SceneManager.sceneLoaded -= OnSceneLoaded;
         StopMusic();
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -150,7 +151,7 @@ public class rhythmSystem : MonoBehaviour
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    IEnumerator Start()
     {
         audioSource = GetComponent<AudioSource>();
         beatInterval = 60.0 / bpm / 2.0;
@@ -170,14 +171,14 @@ public class rhythmSystem : MonoBehaviour
         {
             Debug.LogError("Rhythm settings require 4/4, a positive BPM, windows below half a slot, preparation covering the first early window, a finite non-negative First Beat Offset, and a finite Gameplay Timing Offset that leaves the first early window after startup.");
             enabled = false;
-            return;
+            yield break;
         }
 
         if (InputSystem.settings.updateMode != InputSettings.UpdateMode.ProcessEventsInDynamicUpdate)
         {
             Debug.LogError("Rhythm input requires Process Events In Dynamic Update.");
             enabled = false;
-            return;
+            yield break;
         }
 
         pendingInputPlayers.Clear();
@@ -186,18 +187,12 @@ public class rhythmSystem : MonoBehaviour
         firstBeatDamaged = false;
         ClearBeatsMap(player1BeatsMap);
 
-        previousInputTime = Time.realtimeSinceStartupAsDouble;
-        useSmoothedDspTiming = smoothDspTiming;
-        previousDspTime = AudioSettings.dspTime;
-        currentRawDspTime = previousDspTime;
-        currentInputTime = previousInputTime;
-        currentDspTime = previousDspTime;
         if (audioManager.instance == null || audioManager.instance.bgMusic == null ||
             loopSourceA == null || loopSourceB == null || introClip == null || loopClip == null)
         {
             Debug.LogError("Assign Intro Clip, Loop Clip, audioManager.bgMusic, Loop Source A and Loop Source B.");
             enabled = false;
-            return;
+            yield break;
         }
         if (audioManager.instance.bgMusic == audioSource || loopSourceA == audioSource || loopSourceB == audioSource ||
             audioManager.instance.bgMusic == audioManager.instance.fx ||
@@ -211,21 +206,42 @@ public class rhythmSystem : MonoBehaviour
         {
             Debug.LogError("Music requires three distinct active AudioSources, separate from FX, with Play On Awake and Loop off and Pitch 1.");
             enabled = false;
-            return;
+            yield break;
         }
+        // WebGL can still be decoding preloaded clips when Start runs.
+        while (introClip.loadState != AudioDataLoadState.Loaded ||
+            loopClip.loadState != AudioDataLoadState.Loaded)
+        {
+            if (introClip.loadState == AudioDataLoadState.Failed ||
+                loopClip.loadState == AudioDataLoadState.Failed)
+            {
+                Debug.LogError($"Music audio failed to load: {introClip.name} ({introClip.loadState}), {loopClip.name} ({loopClip.loadState}).");
+                enabled = false;
+                yield break;
+            }
+            yield return null;
+        }
+
         if (float.IsNaN(introToLoopDuration) || float.IsInfinity(introToLoopDuration) || introToLoopDuration <= 0 ||
             float.IsNaN(loopInterval) || float.IsInfinity(loopInterval) || loopInterval <= 0 ||
             float.IsNaN(musicScheduleAhead) || float.IsInfinity(musicScheduleAhead) || musicScheduleAhead <= 0 ||
             musicScheduleAhead >= introToLoopDuration || musicScheduleAhead >= loopInterval ||
             preparationDuration < musicScheduleAhead || firstBeatOffset >= introToLoopDuration ||
-            introClip.loadState != AudioDataLoadState.Loaded || loopClip.loadState != AudioDataLoadState.Loaded ||
             introClip.length < introToLoopDuration || loopClip.length < loopInterval ||
             loopClip.length > 2.0 * loopInterval - musicScheduleAhead)
         {
-            Debug.LogError("Music requires loaded clips (Preload Audio Data), positive finite timing, preparation >= schedule ahead, and first beat before the Intro transition. Intro must cover the transition; Loop length must be between Loop Interval and 2 * Loop Interval - Schedule Ahead so its tail ends before that source is reused.");
+            Debug.LogError("Music requires positive finite timing, preparation >= schedule ahead, and first beat before the Intro transition. Intro must cover the transition; Loop length must be between Loop Interval and 2 * Loop Interval - Schedule Ahead so its tail ends before that source is reused.");
             enabled = false;
-            return;
+            yield break;
         }
+
+        // Establish the song and input clocks only after the audio is ready.
+        previousInputTime = Time.realtimeSinceStartupAsDouble;
+        useSmoothedDspTiming = smoothDspTiming;
+        previousDspTime = AudioSettings.dspTime;
+        currentRawDspTime = previousDspTime;
+        currentInputTime = previousInputTime;
+        currentDspTime = previousDspTime;
 
         double songStartDspTime = previousDspTime + preparationDuration;
         metronomeStartDspTime = songStartDspTime + firstBeatOffset;
@@ -277,6 +293,7 @@ public class rhythmSystem : MonoBehaviour
 
     private void OnDisable()
     {
+        StopAllCoroutines(); // Cancel pending startup if disabled while audio loads.
         StopMusic();
         FlushTimingDiagnostics();
         InputSystem.onBeforeUpdate -= CaptureInputUpdateTime;
@@ -294,7 +311,7 @@ public class rhythmSystem : MonoBehaviour
 
     private void CaptureInputUpdateTime()
     {
-        if (InputState.currentUpdateType != InputUpdateType.Dynamic)
+        if (!musicScheduled || InputState.currentUpdateType != InputUpdateType.Dynamic)
         {
             return;
         }
@@ -521,6 +538,11 @@ public class rhythmSystem : MonoBehaviour
             {
                 turnStatusText.text = "Game Over";
             }
+            return;
+        }
+
+        if (!musicScheduled)
+        {
             return;
         }
 
@@ -755,7 +777,7 @@ public class rhythmSystem : MonoBehaviour
     //When player press
     public void OnPlayer1Interact(InputAction.CallbackContext input)
     {
-        if (!isActiveAndEnabled || !input.performed || !input.ReadValueAsButton())
+        if (!isActiveAndEnabled || !musicScheduled || !input.performed || !input.ReadValueAsButton())
         {
             return;
         }
@@ -812,7 +834,7 @@ public class rhythmSystem : MonoBehaviour
 
     public void OnPlayer2Interact(InputAction.CallbackContext input)
     {
-        if (!isActiveAndEnabled || !input.performed || !input.ReadValueAsButton())
+        if (!isActiveAndEnabled || !musicScheduled || !input.performed || !input.ReadValueAsButton())
         {
             return;
         }
