@@ -154,7 +154,7 @@ MonoBehaviour:
   introDuration: 5
   loopDuration: 8
   scheduleAhead: 0.25
-  instance: {fileID: 0}
+  persistBetweenMenuAndName: 0
 --- !u!4 &22179630
 Transform:
   m_ObjectHideFlags: 0
@@ -1376,6 +1376,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1701350344}
   m_CullTransparentMesh: 1
+--- !u!114 &1777000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689912912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50920756accf4ea69c9b03e3837ab09c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MouseParallax
+  maxOffset: {x: 40, y: 25}
+  zoom: 1.08
+  followSpeed: 4
+--- !u!114 &1777000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689912912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833f12089883472cbc5393125a084ad6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultIntro
+  background: {fileID: 1689912913}
+  uiRoot: {fileID: 344562448}
+  faceCenter: {x: 0.21, y: 0.51}
+  sweepFrom: {x: 0.6, y: 0.42}
+  faceZoom: 2.6
+  sweepTime: 0.45
+  holdTime: 0.2
+  shakeTime: 0.3
+  shakeStrength: 30
+  flashTime: 0.35
+  slamZoom: 1.12
+  slamTime: 0.4
+  speed: 1
 --- !u!1 &1778742534
 GameObject:
   m_ObjectHideFlags: 0
@@ -1411,7 +1451,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 75.9, y: -39.281635}
+  m_AnchoredPosition: {x: 75.9, y: -36.2}
   m_SizeDelta: {x: 190, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1778742536
@@ -1467,7 +1507,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 3_game
+          m_StringArgument: 1_menu
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1778742537
@@ -1483,14 +1523,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.57306284, g: 0.9716981, b: 0.35751155, a: 0.80784315}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.8862745}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 50e568686531fad4f919881c73609d57, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4aa0ad7e8303f42dd9057a83539d3a33, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1813,46 +1853,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 22179630}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1777000010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1689912912}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 50920756accf4ea69c9b03e3837ab09c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MouseParallax
-  maxOffset: {x: 40, y: 25}
-  zoom: 1.08
-  followSpeed: 4
---- !u!114 &1777000011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1689912912}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 833f12089883472cbc5393125a084ad6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResultIntro
-  background: {fileID: 1689912913}
-  uiRoot: {fileID: 344562448}
-  faceCenter: {x: 0.21, y: 0.51}
-  sweepFrom: {x: 0.6, y: 0.42}
-  faceZoom: 2.6
-  sweepTime: 0.45
-  holdTime: 0.2
-  shakeTime: 0.3
-  shakeStrength: 30
-  flashTime: 0.35
-  slamZoom: 1.12
-  slamTime: 0.4
-  speed: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
