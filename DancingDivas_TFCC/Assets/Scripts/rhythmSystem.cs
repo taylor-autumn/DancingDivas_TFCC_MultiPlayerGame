@@ -598,6 +598,14 @@ public class rhythmSystem : MonoBehaviour
 
                 if (currentBeatIndex == 0)
                 {
+                    CheckEmptyRecording();
+                    if (turnManager.instance.turn == turnManager.turns.end)
+                    {
+                        StopMusic();
+                        pendingInputPlayers.Clear();
+                        pendingInputTimes.Clear();
+                        return;
+                    }
                     turnManager.instance.NextTurn();
                 }
 
@@ -1180,6 +1188,33 @@ public class rhythmSystem : MonoBehaviour
         }
     }
 
+
+    private void CheckEmptyRecording()
+    {
+        if (turnManager.instance.turn != turnManager.turns.player1Record &&
+            turnManager.instance.turn != turnManager.turns.player2Record)
+        {
+            return;
+        }
+        // Any attempt counts, including a miss or a restored early first-slot input.
+        for (int i = 0; i < recordAttempted.Length; i++)
+        {
+            if (recordAttempted[i])
+            {
+                return;
+            }
+        }
+        if (turnManager.instance.turn == turnManager.turns.player1Record)
+        {
+            statusSystem.instance.loseHeart("player1");
+            characterDanceAnimationInstance.stun("player1");
+        }
+        else
+        {
+            statusSystem.instance.loseHeart("player2");
+            characterDanceAnimationInstance.stun("player2");
+        }
+    }
 
     public void StartRecording(turnManager.turns turn)
     {

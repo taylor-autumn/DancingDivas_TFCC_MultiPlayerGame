@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Scene-local music: Intro once, then the same Loop on alternating sources.
+// Intro once, then alternating Loop sources; optionally shared by Menu and Name.
 public class sceneMusicPlayer : MonoBehaviour
 {
     [Header("Music Sources")]
@@ -22,26 +22,74 @@ public class sceneMusicPlayer : MonoBehaviour
     private bool useLoopSourceA;
     private bool musicScheduled;
 
-    [SerializeField] private sceneMusicPlayer instance;
+    [Header("Scene Lifetime")]
+    [Tooltip("Keep this music across 1_menu and 2_name only. Enable on both scenes' music objects; leave off in win scenes. Requires a root object containing all three AudioSources.")]
+    [SerializeField] private bool persistBetweenMenuAndName = false;
+    private static sceneMusicPlayer instance;
 
 
     private void Awake()
     {
-        // If an instance already exists and it's not this one, destroy this duplicate
-        if (instance != null && instance != this)
+        if (SceneManager.GetActiveScene().name == "3_game")
         {
+            enabled = false;
             Destroy(gameObject);
             return;
         }
-
-        if (SceneManager.GetActiveScene().name == "3_game")
+        if (!persistBetweenMenuAndName)
         {
+            return;
+        }
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName != "1_menu" && sceneName != "2_name")
+        {
+            enabled = false;
+            Destroy(gameObject);
+            return;
+        }
+        if (instance != null && instance != this)
+        {
+            enabled = false;
+            Destroy(gameObject);
+            return;
+        }
+        if (transform.parent != null || introSource == null || loopSourceA == null || loopSourceB == null ||
+            !introSource.transform.IsChildOf(transform) || !loopSourceA.transform.IsChildOf(transform) ||
+            !loopSourceB.transform.IsChildOf(transform))
+        {
+            Debug.LogError("Persistent scene music requires a root GameObject containing all three AudioSources on itself or its children.");
+            enabled = false;
+            return;
+        }
+        instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        if (instance == this)
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != "1_menu" && scene.name != "2_name")
+        {
+            StopMusic();
+            enabled = false;
             Destroy(gameObject);
         }
+    }
 
-        // Otherwise, set this as the active instance and keep it across scenes
-        instance = this;
-        //DontDestroyOnLoad(gameObject);
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (instance == this)
+        {
+            instance = null;
+        }
     }
     private void Start()
     {
@@ -121,6 +169,12 @@ public class sceneMusicPlayer : MonoBehaviour
     }
 
     private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        StopMusic();
+    }
+
+    private void StopMusic()
     {
         if (!musicScheduled)
         {
