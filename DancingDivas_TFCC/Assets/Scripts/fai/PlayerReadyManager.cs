@@ -149,12 +149,11 @@ public class PlayerReadyManager : MonoBehaviour
 
         if (gameStartSound != null)
         {
-            yield return new WaitForSeconds(0.2f);
+            yield return new WaitForSeconds(0.1f);
 
             PlaySound(gameStartSound);
 
-            yield return new WaitForSeconds(
-                Mathf.Max(1f, gameStartSound.length));
+           yield return new WaitForSeconds(1f);
         }
         else
         {
