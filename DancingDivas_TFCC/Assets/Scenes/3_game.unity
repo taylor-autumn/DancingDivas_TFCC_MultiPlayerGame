@@ -3670,9 +3670,9 @@ MonoBehaviour:
   player2BeatsMap: 0000000000000000
   preparationDuration: 2
   firstBeatOffset: 0
-  gameplayTimingOffsetMs: 0
+  gameplayTimingOffsetMs: 50
   smoothDspTiming: 1
-  enableTimingDiagnostics: 0
+  enableTimingDiagnostics: 1
   successRecordTimeRange: 0.085
   recordAttempted: 0000000000000000
   successRespondTimeRange: 0.1

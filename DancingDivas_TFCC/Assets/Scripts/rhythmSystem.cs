@@ -130,6 +130,8 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private AudioClip beatTic;
     [SerializeField] private AudioClip beatTac;
     [SerializeField] private bool playMetronome = true;
+    private double metronomeStartDspTime;
+    private int lastMetronomeBeatIndex = -1;
     [SerializeField] private AudioClip beatReplay;
     [SerializeField] private AudioClip respondBeat;
     [SerializeField] private AudioClip successRespondSound;
@@ -226,6 +228,8 @@ public class rhythmSystem : MonoBehaviour
         }
 
         double songStartDspTime = previousDspTime + preparationDuration;
+        metronomeStartDspTime = songStartDspTime + firstBeatOffset;
+        lastMetronomeBeatIndex = -1;
         rhythmStartDspTime = songStartDspTime + firstBeatOffset + appliedGameplayTimingOffset;
         // Intro starts once. Loop scheduling stays in ScheduleLoopMusic, never in turn or input methods.
         audioManager.instance.bgMusic.Stop();
@@ -521,6 +525,7 @@ public class rhythmSystem : MonoBehaviour
         }
 
         ScheduleLoopMusic();
+        UpdateMetronome();
 
         if (currentInputTime <= previousInputTime || currentDspTime <= previousDspTime)
         {
@@ -676,18 +681,37 @@ public class rhythmSystem : MonoBehaviour
     private void BeatsCounting()
     {
         currentBeatIndex = (currentBeatIndex + 1) % (meterNumerator * 2);
+    }
 
-        // Muting the metronome must not stop beat counting or turn changes.
+    private void UpdateMetronome()
+    {
+        if (!musicScheduled)
+        {
+            return;
+        }
+        // Follow the unshifted song clock, independently of input processing and gameplay offset.
+        double metronomeTime = AudioSettings.dspTime - metronomeStartDspTime;
+        if (metronomeTime < 0)
+        {
+            return;
+        }
+        int metronomeBeatIndex = (int)Math.Floor(metronomeTime / (beatInterval * 2));
+        if (metronomeBeatIndex <= lastMetronomeBeatIndex)
+        {
+            return;
+        }
+        // Do not burst-play missed clicks after a stall or accumulate them while muted.
+        lastMetronomeBeatIndex = metronomeBeatIndex;
         if (!playMetronome)
         {
             return;
         }
 
-        if (currentBeatIndex == 0)
+        if (metronomeBeatIndex % meterNumerator == 0)
         {
             audioSource.PlayOneShot(beatTic);
         }
-        else if (currentBeatIndex % 2 == 0)
+        else
         {
 
             audioSource.PlayOneShot(beatTac);
