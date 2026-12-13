@@ -1359,6 +1359,8 @@ GameObject:
   - component: {fileID: 1692495432}
   - component: {fileID: 1692495434}
   - component: {fileID: 1692495433}
+  - component: {fileID: 1777000010}
+  - component: {fileID: 1777000011}
   m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
@@ -1765,6 +1767,46 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1777000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692495431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50920756accf4ea69c9b03e3837ab09c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MouseParallax
+  maxOffset: {x: 40, y: 25}
+  zoom: 1.08
+  followSpeed: 4
+--- !u!114 &1777000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692495431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833f12089883472cbc5393125a084ad6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultIntro
+  background: {fileID: 1692495432}
+  uiRoot: {fileID: 1122415445}
+  faceCenter: {x: 0.8, y: 0.56}
+  sweepFrom: {x: 0.4, y: 0.5}
+  faceZoom: 2.3
+  sweepTime: 0.45
+  holdTime: 0.2
+  shakeTime: 0.3
+  shakeStrength: 30
+  flashTime: 0.35
+  slamZoom: 1.12
+  slamTime: 0.4
+  speed: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

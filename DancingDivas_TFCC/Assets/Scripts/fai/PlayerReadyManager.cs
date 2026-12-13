@@ -160,7 +160,7 @@ public class PlayerReadyManager : MonoBehaviour
             yield return new WaitForSeconds(1f);
         }
 
-        SceneManager.LoadScene("3_game");
+        PixelTransition.LoadScene("3_game"); // 픽셀 블록 전환 효과와 함께 씬 이동
     }
 
     void PlaySound(AudioClip clip)
