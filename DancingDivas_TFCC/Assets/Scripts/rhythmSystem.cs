@@ -635,6 +635,8 @@ public class rhythmSystem : MonoBehaviour
                 // At a phase boundary, use the new turn before deciding who can idle.
                 if (currentBeatIndex % 2 == 0)
                 {
+                    GameBeatLights.OnBeat(); // beat-synced screen lights (Assets/Scripts/cathy/GameBeatLights.cs)
+
                     if (currentTurn != turnManager.turns.player1Respond &&
                         !characterDanceAnimationInstance.player1InCoroutine)
                     {
