@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -7,6 +6,15 @@ using System.Collections;
 
 public class PlayerReadyManager : MonoBehaviour
 {
+    //AudioSoundEffect
+
+    [Header("Sound Effects")]
+    public AudioSource audioSource;
+    public AudioClip errorSound;
+    public AudioClip readySound;
+    public AudioClip gameStartSound;
+
+    //Text
     public TMP_InputField fresaInput;
     public TMP_InputField lemonaInput;
 
@@ -27,8 +35,6 @@ public class PlayerReadyManager : MonoBehaviour
 
         fresaReadyText.text = "CLICK WHEN READY";
         lemonaReadyText.text = "CLICK WHEN READY";
-
-
     }
 
     //FOR FAI======================
@@ -50,35 +56,57 @@ public class PlayerReadyManager : MonoBehaviour
 
     //on your turn, record a beat, then the next player has to repeat that beat and then record their own beat and so on
     //dont be off beat or miss a beat because it'll cost you a heart
-    
+
     //dancing costs stamina, dont' run out of stamina before your opponent!
 
     //DANCE UNTIL YOU DIE
 
     public void ToggleFresa()
     {
-        if (starting || string.IsNullOrWhiteSpace(fresaInput.text))
+        if (starting)
             return;
+
+        if (string.IsNullOrWhiteSpace(fresaInput.text))
+        {
+            PlaySound(errorSound);
+            return;
+        }
 
         fresaReady = !fresaReady;
 
-        fresaReadyText.text = fresaReady ? "READY!" : "CLICK WHEN READY";
+        fresaReadyText.text = fresaReady
+            ? "READY!" : "CLICK WHEN READY";
+
         fresaInput.interactable = !fresaReady;
+
+        if (fresaReady)
+            PlaySound(readySound);
 
         CheckReady();
     }
 
     public void ToggleLemona()
     {
-        if (starting || string.IsNullOrWhiteSpace(lemonaInput.text))
+        if (starting)
             return;
+
+        if (string.IsNullOrWhiteSpace(lemonaInput.text))
+        {
+            PlaySound(errorSound);
+            return;
+        }
 
         lemonaReady = !lemonaReady;
 
-        lemonaReadyText.text = lemonaReady ? "READY!" : "CLICK WHEN READY";
+        lemonaReadyText.text = lemonaReady
+            ? "READY!" : "CLICK WHEN READY";
+
         lemonaInput.interactable = !lemonaReady;
 
         //sound for when they click==========================
+
+        if (lemonaReady)
+            PlaySound(readySound);
 
         CheckReady();
     }
@@ -89,6 +117,7 @@ public class PlayerReadyManager : MonoBehaviour
         {
             starting = true;
 
+            // to saveave player names
             PlayerPrefs.SetString("FresaName",
                 fresaInput.text.Trim().ToUpperInvariant());
 
@@ -97,17 +126,49 @@ public class PlayerReadyManager : MonoBehaviour
 
             PlayerPrefs.Save();
 
+            if (playerNameInfo.instance != null)
+            {
+                playerNameInfo.instance.player1Name =
+                    fresaInput.text.Trim().ToUpperInvariant();
+
+                playerNameInfo.instance.player2Name =
+                    lemonaInput.text.Trim().ToUpperInvariant();
+            }
+            else
+            {
+                Debug.LogError("playerNameInfo is missing!");
+            }
+
             StartCoroutine(StartGame());
         }
     }
 
     IEnumerator StartGame()
     {
-
         //maybe like a quick success sound to indicate that they did it
 
-        yield return new WaitForSeconds(1f);
+        if (gameStartSound != null)
+        {
+            yield return new WaitForSeconds(0.2f);
+
+            PlaySound(gameStartSound);
+
+            yield return new WaitForSeconds(
+                Mathf.Max(1f, gameStartSound.length));
+        }
+        else
+        {
+            yield return new WaitForSeconds(1f);
+        }
 
         SceneManager.LoadScene("3_game");
+    }
+
+    void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
     }
 }
