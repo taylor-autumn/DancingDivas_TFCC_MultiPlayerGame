@@ -71,7 +71,7 @@ public class gameManager : MonoBehaviour
     public IEnumerator goSceneDelayed(string sceneName)
     {
         yield return new WaitForSeconds(0.4f);
-        SceneManager.LoadScene(sceneName);
+        ResultTransition.LoadScene(sceneName); // 흔들림 + 번쩍 + 결과 화면 꽂히는 전환 효과
     }
 
     private string calculateResult()

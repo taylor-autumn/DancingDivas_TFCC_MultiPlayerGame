@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.Experimental.GraphView;
+//using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
@@ -41,6 +41,18 @@ public class characterDanceAnimation : MonoBehaviour
     public float widenAmount = 1.1f;
     public float shrinkAmount = 0.85f;
     public float bounceAmount = 30f;
+
+    [Header("Natural Bounce (idle + dance use these)")]
+    [Tooltip("How long one dance bounce takes. Keep it under 0.25s (one slot at 120 BPM)")]
+    public float danceBounceTime = 0.24f;
+    [Tooltip("How much the character squashes on a dance move (0.12 = 12%)")]
+    public float danceSquash = 0.12f;
+    [Tooltip("How long one idle bounce takes. Keep it under 0.5s (one beat at 120 BPM)")]
+    public float idleBounceTime = 0.42f;
+    [Tooltip("How much the character squashes on an idle beat (0.05 = 5%)")]
+    public float idleSquash = 0.05f;
+    [Tooltip("How high the character hops on an idle beat")]
+    public float idleHop = 10f;
 
     [Header("Idle Bounce Stuff")]
     public float idleDuration = 0.3f;
@@ -251,9 +263,17 @@ public class characterDanceAnimation : MonoBehaviour
 
     IEnumerator idleMotion(string playerName)
     {
-        RectTransform playerTransform = null;
-        Vector3 originalPosition = Vector3.zero;
-        Vector3 originalScale = Vector3.zero;
+        // gentle bounce on the beat
+        yield return bounceMotion(playerName, idleBounceTime, idleSquash, idleHop);
+    }
+
+    // One natural bounce: squash down -> stretch and hop up -> fall -> small landing squash.
+    // Everything is eased, nothing snaps, and the feet stay planted while squashing.
+    IEnumerator bounceMotion(string playerName, float duration, float squash, float hop)
+    {
+        RectTransform playerTransform;
+        Vector3 originalPosition;
+        Vector3 originalScale;
 
         if (playerName == "player1")
         {
@@ -271,36 +291,62 @@ public class characterDanceAnimation : MonoBehaviour
         }
         else
         {
-            Debug.LogError("misinput in idle bounce coroutine");
-            yield return null;
+            Debug.LogError("Misinput in bounce motion coroutine");
+            yield break;
         }
 
-        Vector3 squashScale = new Vector3(originalScale.x * idleWidenAmount,
-        originalScale.y * shrinkAmount, originalScale.z);
+        // on-screen height of the character, used to keep the feet on the ground
+        float height = playerTransform.rect.height * originalScale.y;
 
-        //initialize timer
         float timer = 0f;
-        //shrink down
-        while (timer < idleDuration)
+        while (timer < duration)
         {
             timer += Time.deltaTime;
-            playerTransform.localScale = Vector3.Lerp(originalScale, squashScale, timer / squashDuration);
+            float t = Mathf.Clamp01(timer / duration);
+
+            // squashAmount: 1 = fully squashed, negative = stretched tall
+            // hopAmount:    0 = on the ground, 1 = top of the hop
+            float squashAmount;
+            float hopAmount = 0f;
+
+            if (t < 0.25f)
+            {
+                // 1) quick squash down (fast at first, then slows)
+                float u = t / 0.25f;
+                squashAmount = 1f - (1f - u) * (1f - u);
+            }
+            else if (t < 0.8f)
+            {
+                // 2) spring up and come back down in one smooth arc
+                float u = (t - 0.25f) / 0.55f;
+                hopAmount = Mathf.Sin(u * Mathf.PI);
+                // stretch tall on the way up, back to normal on the way down
+                squashAmount = u < 0.35f
+                    ? Mathf.Lerp(1f, -0.4f, Mathf.SmoothStep(0f, 1f, u / 0.35f))
+                    : Mathf.Lerp(-0.4f, 0f, (u - 0.35f) / 0.65f);
+            }
+            else
+            {
+                // 3) small squash when landing, then settle
+                float u = (t - 0.8f) / 0.2f;
+                squashAmount = Mathf.Sin(u * Mathf.PI) * 0.35f;
+            }
+
+            float scaleY = 1f - squash * squashAmount;        // shorter when squashed
+            float scaleX = 1f + squash * 0.6f * squashAmount; // and a bit wider
+
+            playerTransform.localScale = new Vector3(originalScale.x * scaleX, originalScale.y * scaleY, originalScale.z);
+
+            // the pivot is in the middle, so move down by half the lost height to keep the feet planted
+            float feetFix = (1f - scaleY) * height * 0.5f;
+            playerTransform.anchoredPosition = new Vector2(originalPosition.x, originalPosition.y + hop * hopAmount - feetFix);
+
             yield return null;
         }
 
-        //or lerp back up, smoother
-        Vector3 bouncePosition = new Vector3(originalPosition.x, originalPosition.y + bounceAmount, originalPosition.z);
-
-        //reset timer
-        timer = 0f;
-        //now we return back to og position
-        while (timer < idleDuration)
-        {
-            timer += Time.deltaTime;
-            playerTransform.anchoredPosition = Vector3.Lerp(bouncePosition, originalPosition, timer / idleDuration);
-            playerTransform.localScale = Vector3.Lerp(squashScale, originalScale, timer / idleDuration);
-            yield return null;
-        }
+        // end exactly where we started
+        playerTransform.anchoredPosition = originalPosition;
+        playerTransform.localScale = originalScale;
 
         //no longer in bool
         if (playerName == "player1")
@@ -313,7 +359,6 @@ public class characterDanceAnimation : MonoBehaviour
             player2InCoroutine = false;
             player2Coroutine = null;
         }
-
     }
 
     IEnumerator beatHeartMotion(GameObject heart)
@@ -370,80 +415,8 @@ public class characterDanceAnimation : MonoBehaviour
 
     IEnumerator danceMotion(string playerName, Image player)
     {
-        RectTransform playerTransform = null;
-        Vector3 originalPosition = Vector3.zero;
-        Vector3 originalScale = Vector3.zero;
-
-        if (playerName == "player1")
-        {
-            player1InCoroutine = true;
-            playerTransform = play1RT;
-            originalPosition = player1OriginalPosition;
-            originalScale = player1OriginalScale;
-            
-        }
-        else if (playerName == "player2")
-        {
-            player2InCoroutine = true;
-            playerTransform = play2RT;
-            originalPosition = player2OriginalPosition;
-            originalScale = player2OriginalScale;
-        }
-        else
-        {
-            Debug.LogError("Misinput in dance motion coroutine");
-            yield return null;
-        }
-
-        Vector3 squashScale = new Vector3(originalScale.x * widenAmount,
-        originalScale.y * shrinkAmount, originalScale.z);
-
-        //initialize timer
-        float timer = 0f;
-        //shrink down
-        while (timer < squashDuration)
-        {
-            timer += Time.deltaTime;
-            playerTransform.localScale = Vector3.Lerp(originalScale, squashScale, timer/squashDuration);
-            yield return null;
-        }
-
-        //or lerp back up, smoother
-        Vector3 bouncePosition = new Vector3(originalPosition.x, originalPosition.y + bounceAmount, originalPosition.z);
-
-        //reset timer
-        timer = 0f;
-        //now we bounce up
-        while (timer < bounceDuration)
-        {
-            timer += Time.deltaTime;
-            playerTransform.anchoredPosition = Vector3.Lerp(originalPosition, bouncePosition, timer / bounceDuration);
-            yield return null;
-        }
-
-        //reset timer
-        timer = 0f;
-        //now we return back to og position
-        while (timer < returnDuration)
-        {
-            timer += Time.deltaTime;
-            playerTransform.anchoredPosition = Vector3.Lerp(bouncePosition, originalPosition, timer / returnDuration);
-            playerTransform.localScale = Vector3.Lerp(squashScale, originalScale, timer / returnDuration);
-            yield return null;
-        }
-
-        //no longer in bool
-        if (playerName == "player1")
-        {
-            player1InCoroutine = false;
-            player1Coroutine = null;
-        }
-        else
-        {
-            player2InCoroutine = false;
-            player2Coroutine = null;
-        }
-
+        // bigger, snappier bounce for a dance move
+        yield return bounceMotion(playerName, danceBounceTime, danceSquash, bounceAmount);
     }
 
     IEnumerator stunMotion(string playerName)

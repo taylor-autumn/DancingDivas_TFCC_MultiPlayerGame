@@ -9,6 +9,7 @@ using UnityEngine.UI;
 ///  3. 마우스를 따라 배경이 살짝 움직이는 효과
 ///  4. 버튼 호버 시 밝아지는 색   (실제 처리는 MenuButtonFx)
 ///  5. 크레딧 창 팝업 애니메이션  (실제 처리는 PopInOnEnable)
+///  6. START 누르면 픽셀 블록 전환  (실제 처리는 PixelTransition)
 /// 씬의 "OpeningEffects" 오브젝트 인스펙터에서 값을 조절하면 됨.
 public class OpeningEffects : MonoBehaviour
 {
@@ -71,6 +72,12 @@ public class OpeningEffects : MonoBehaviour
     void Start()
     {
         StartCoroutine(FadeIn());
+    }
+
+    /// START 버튼의 OnClick 에 연결됨: 픽셀 블록 전환 효과와 함께 씬 이동
+    public void LoadSceneWithTransition(string sceneName)
+    {
+        PixelTransition.LoadScene(sceneName);
     }
 
     void Update()
