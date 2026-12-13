@@ -20,10 +20,6 @@ public class endManager : MonoBehaviour
         {
             setEndText("player2");
         }
-        else
-        {
-            Debug.LogError("Some error in the scene name thing in the endManager script");
-        }
     }
     public void LoadScene(string sceneName)
     {
