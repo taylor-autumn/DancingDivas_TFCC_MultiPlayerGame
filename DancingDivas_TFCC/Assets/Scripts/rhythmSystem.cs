@@ -42,6 +42,9 @@ public class rhythmSystem : MonoBehaviour
     [SerializeField] private float preparationDuration = 2f;
     [Tooltip("Seconds from the music file start to the first gameplay beat.")]
     [SerializeField] private float firstBeatOffset = 0f;
+    [Tooltip("Overall gameplay offset in milliseconds. Positive delays judgement, missed-note deadlines, turns and indicator together; negative advances them. Music scheduling is unchanged. Applies on the next scene restart.")]
+    [SerializeField] private float gameplayTimingOffsetMs = 0f;
+    private double appliedGameplayTimingOffset;
     [Tooltip("Use the smoothed DSP clock for BOTH judgement and indicator. Changes apply on the next scene restart.")]
     [SerializeField] private bool smoothDspTiming = true;
     private bool useSmoothedDspTiming;
@@ -57,11 +60,31 @@ public class rhythmSystem : MonoBehaviour
     private double currentDspTime;
 
     [Header("Timing Diagnostics")]
-    [Tooltip("Log input timing; Space measures the nearest eighth-note slot without gameplay input. Negative = early, positive = late.")]
+    [Tooltip("Buffer input/feedback timing until Game Over or stopping Play. Space only measures the grid. Negative = early, positive = late.")]
     [SerializeField] private bool enableTimingDiagnostics = false;
     private double currentRawDspTime;
     private InputAction diagnosticBeatInput;
     private Queue<double> pendingDiagnosticTimes = new Queue<double>();
+    // Buffer diagnostics until the match stops, away from live input/audio processing.
+    private const int timingDiagnosticLimit = 4096;
+    private List<string> pendingTimingLogs = new List<string>();
+    private List<FeedbackTimingSample> pendingFeedbackTimings = new List<FeedbackTimingSample>();
+    private HashSet<AudioClip> diagnosticPlayedClips = new HashSet<AudioClip>();
+    private int droppedTimingDiagnostics;
+    private int diagnosticInputPlayer;
+    private double diagnosticInputTime;
+    private double diagnosticProcessTime;
+
+    private struct FeedbackTimingSample
+    {
+        public int player;
+        public double inputTime;
+        public double processTime;
+        public double callTime;
+        public string sound;
+        public bool firstCall;
+        public AudioDataLoadState loadState;
+    }
 
     // Keep every press, including repeats, until Update reaches its event time.
     private Queue<int> pendingInputPlayers = new Queue<int>();
@@ -129,6 +152,7 @@ public class rhythmSystem : MonoBehaviour
     {
         audioSource = GetComponent<AudioSource>();
         beatInterval = 60.0 / bpm / 2.0;
+        appliedGameplayTimingOffset = gameplayTimingOffsetMs / 1000.0;
 
         // Non-overlapping windows keep nearest-slot ownership unambiguous.
         if (double.IsNaN(beatInterval) || double.IsInfinity(beatInterval) || beatInterval <= 0 ||
@@ -138,9 +162,11 @@ public class rhythmSystem : MonoBehaviour
             float.IsNaN(preparationDuration) || float.IsInfinity(preparationDuration) ||
             preparationDuration < successRecordTimeRange ||
             float.IsNaN(firstBeatOffset) || float.IsInfinity(firstBeatOffset) || firstBeatOffset < 0 ||
+            float.IsNaN(gameplayTimingOffsetMs) || float.IsInfinity(gameplayTimingOffsetMs) ||
+            preparationDuration + (double)firstBeatOffset + appliedGameplayTimingOffset < successRecordTimeRange ||
             meterNumerator != 4 || meterDenominator != 4)
         {
-            Debug.LogError("Rhythm settings require 4/4, a positive BPM, windows below half a slot, preparation covering the first early window, and a finite non-negative First Beat Offset.");
+            Debug.LogError("Rhythm settings require 4/4, a positive BPM, windows below half a slot, preparation covering the first early window, a finite non-negative First Beat Offset, and a finite Gameplay Timing Offset that leaves the first early window after startup.");
             enabled = false;
             return;
         }
@@ -200,7 +226,7 @@ public class rhythmSystem : MonoBehaviour
         }
 
         double songStartDspTime = previousDspTime + preparationDuration;
-        rhythmStartDspTime = songStartDspTime + firstBeatOffset;
+        rhythmStartDspTime = songStartDspTime + firstBeatOffset + appliedGameplayTimingOffset;
         // Intro starts once. Loop scheduling stays in ScheduleLoopMusic, never in turn or input methods.
         audioManager.instance.bgMusic.Stop();
         loopSourceA.Stop();
@@ -213,9 +239,10 @@ public class rhythmSystem : MonoBehaviour
         {
             AudioSettings.GetDSPBufferSize(out int bufferLength, out int numBuffers);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "[Timing Start] smooth={0} | bpm={1} | firstBeatOffset={2:F4}s | preparation={3:F3}s | schedule-lead={4:F4}s | sampleRate={5} | buffer={6} x {7} (not total device latency)",
+                "[Timing Start] smooth={0} | bpm={1} | firstBeatOffset={2:F4}s | preparation={3:F3}s | schedule-lead={4:F4}s | sampleRate={5} | buffer={6} x {7} (not total device latency) | gameplay-offset={8:F1}ms",
                 useSmoothedDspTiming, bpm, firstBeatOffset, preparationDuration,
-                songStartDspTime - AudioSettings.dspTime, AudioSettings.outputSampleRate, bufferLength, numBuffers));
+                songStartDspTime - AudioSettings.dspTime, AudioSettings.outputSampleRate, bufferLength, numBuffers,
+                appliedGameplayTimingOffset * 1000));
         }
         nextLoopDspTime = songStartDspTime + introToLoopDuration;
         useLoopSourceA = true;
@@ -247,6 +274,7 @@ public class rhythmSystem : MonoBehaviour
     private void OnDisable()
     {
         StopMusic();
+        FlushTimingDiagnostics();
         InputSystem.onBeforeUpdate -= CaptureInputUpdateTime;
         if (diagnosticBeatInput != null)
         {
@@ -325,11 +353,92 @@ public class rhythmSystem : MonoBehaviour
         {
             inputName = "Player " + player;
         }
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "[Timing] {0} | song={1:F3}s | bar={2:F0}, slot={3:F0}/8 | error={4:+0.0000;-0.0000;0.0000}s ({5:+0.0;-0.0;0.0}ms) | clock-raw={6:+0.0000;-0.0000;0.0000}s | sample-input={7:F4}s | quarter-error={8:+0.0000;-0.0000;0.0000}s | smooth={9} | log-input={10:F4}s | grid only, not Hit/Miss",
-            inputName, rhythmTime + firstBeatOffset, Math.Floor(gridIndex / 8) + 1, gridIndex % 8 + 1,
+        if (pendingTimingLogs.Count >= timingDiagnosticLimit)
+        {
+            droppedTimingDiagnostics++;
+            return;
+        }
+        pendingTimingLogs.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "[Timing] {0} | song={1:F3}s | bar={2:F0}, slot={3:F0}/8 | error={4:+0.0000;-0.0000;0.0000}s ({5:+0.0;-0.0;0.0}ms) | clock-raw={6:+0.0000;-0.0000;0.0000}s | sample-input={7:F4}s | quarter-error={8:+0.0000;-0.0000;0.0000}s | smooth={9} | log-input={10:F4}s | event={11:F6}s | buffered; log-input means capture-input | grid only, not Hit/Miss",
+            inputName, rhythmTime + firstBeatOffset + appliedGameplayTimingOffset, Math.Floor(gridIndex / 8) + 1, gridIndex % 8 + 1,
             error, error * 1000, currentDspTime - currentRawDspTime, currentInputTime - inputTime,
-            quarterBeatError, useSmoothedDspTiming, Time.realtimeSinceStartupAsDouble - inputTime));
+            quarterBeatError, useSmoothedDspTiming, Time.realtimeSinceStartupAsDouble - inputTime, inputTime));
+    }
+
+    private void PlayInputFeedback(AudioClip clip, string sound)
+    {
+        if (!enableTimingDiagnostics || diagnosticInputPlayer == 0)
+        {
+            audioSource.PlayOneShot(clip);
+            return;
+        }
+
+        AudioDataLoadState loadState = AudioDataLoadState.Unloaded;
+        if (clip != null)
+        {
+            loadState = clip.loadState;
+        }
+        double callTime = Time.realtimeSinceStartupAsDouble;
+        audioSource.PlayOneShot(clip);
+        // Collection and formatting happen AFTER the call being measured.
+        bool firstCall = diagnosticPlayedClips.Add(clip);
+        if (pendingFeedbackTimings.Count < timingDiagnosticLimit)
+        {
+            pendingFeedbackTimings.Add(new FeedbackTimingSample
+            {
+                player = diagnosticInputPlayer,
+                inputTime = diagnosticInputTime,
+                processTime = diagnosticProcessTime,
+                callTime = callTime,
+                sound = sound,
+                firstCall = firstCall,
+                loadState = loadState
+            });
+        }
+        else
+        {
+            droppedTimingDiagnostics++;
+        }
+    }
+
+    private void FlushTimingDiagnostics()
+    {
+        if (pendingTimingLogs.Count == 0 && pendingFeedbackTimings.Count == 0 && droppedTimingDiagnostics == 0)
+        {
+            return;
+        }
+        // Small batches avoid one Console entry and stack trace for every press.
+        System.Text.StringBuilder output = new System.Text.StringBuilder();
+        output.AppendLine("[Timing Buffered] Match stopped. Feedback rows measure call time, NOT audible onset.");
+        for (int i = 0; i < pendingTimingLogs.Count; i++)
+        {
+            output.AppendLine(pendingTimingLogs[i]);
+            if ((i + 1) % 20 == 0)
+            {
+                Debug.Log(output.ToString());
+                output.Clear();
+            }
+        }
+        for (int i = 0; i < pendingFeedbackTimings.Count; i++)
+        {
+            FeedbackTimingSample sample = pendingFeedbackTimings[i];
+            output.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "[Timing Feedback] Player {0} | event={1:F6}s | result=Hit | sound={2} | first-call={3} | load-before-call={4} | event-to-process={5:F3}ms | process-to-call={6:F3}ms | event-to-call={7:F3}ms | smooth={8} | not audible latency",
+                sample.player, sample.inputTime, sample.sound, sample.firstCall, sample.loadState,
+                (sample.processTime - sample.inputTime) * 1000,
+                (sample.callTime - sample.processTime) * 1000,
+                (sample.callTime - sample.inputTime) * 1000, useSmoothedDspTiming));
+            if ((i + 1) % 20 == 0)
+            {
+                Debug.Log(output.ToString());
+                output.Clear();
+            }
+        }
+        output.AppendLine("[Timing Buffered End] Dropped records=" + droppedTimingDiagnostics);
+        Debug.Log(output.ToString());
+        pendingTimingLogs.Clear();
+        pendingFeedbackTimings.Clear();
+        droppedTimingDiagnostics = 0;
     }
 
     private void ScheduleLoopMusic()
@@ -385,6 +494,7 @@ public class rhythmSystem : MonoBehaviour
             loopSourceB.Stop();
         }
         musicScheduled = false;
+        FlushTimingDiagnostics();
     }
 
     private double MapInputTimeToDsp(double inputTime)
@@ -435,6 +545,7 @@ public class rhythmSystem : MonoBehaviour
         while (true)
         {
             int inputPlayer = 0;
+            diagnosticInputPlayer = 0;
             double targetRhythmTime = currentDspTime - rhythmStartDspTime;
 
             if (pendingInputTimes.Count > 0 && pendingInputTimes.Peek() <= currentInputTime)
@@ -452,6 +563,12 @@ public class rhythmSystem : MonoBehaviour
                 {
                     Debug.LogWarning("Ignored an out-of-order rhythm input.");
                     continue;
+                }
+                if (enableTimingDiagnostics)
+                {
+                    diagnosticInputPlayer = inputPlayer;
+                    diagnosticInputTime = inputTime;
+                    diagnosticProcessTime = Time.realtimeSinceStartupAsDouble;
                 }
                 LogTimingDiagnostic(inputPlayer, inputTime, targetRhythmTime);
             }
@@ -516,6 +633,7 @@ public class rhythmSystem : MonoBehaviour
             {
                 ProcessPlayer2Input();
             }
+            diagnosticInputPlayer = 0;
 
             if (turnManager.instance.turn == turnManager.turns.end)
             {
@@ -816,7 +934,7 @@ public class rhythmSystem : MonoBehaviour
         if (recording)
         {
             firstBeatResult = ResponseResult.Hit;
-            audioSource.PlayOneShot(beatReplay);
+            PlayInputFeedback(beatReplay, "beatReplay");
         }
         else if (firstTarget)
         {
@@ -879,7 +997,7 @@ public class rhythmSystem : MonoBehaviour
         {
             characterDanceAnimationInstance.dance("player2");
         }
-        audioSource.PlayOneShot(beatReplay);
+        PlayInputFeedback(beatReplay, "beatReplay");
 
 
     }
@@ -947,7 +1065,7 @@ public class rhythmSystem : MonoBehaviour
                 // The early first target is already hit; results still belong to the old phase.
                 if (i > 0 && playerBeatMap[i])
                 {
-                    audioSource.PlayOneShot(respondBeat);
+                    PlayInputFeedback(respondBeat, "respondBeat");
                     return;
                 }
             }
@@ -956,14 +1074,14 @@ public class rhythmSystem : MonoBehaviour
                 if (respondResults[i] == ResponseResult.Miss ||
                     (playerBeatMap[i] && respondResults[i] != ResponseResult.Hit))
                 {
-                    audioSource.PlayOneShot(respondBeat);
+                    PlayInputFeedback(respondBeat, "respondBeat");
                     return;
                 }
             }
         }
 
         // All targets are complete with no mistakes up to this input.
-        audioSource.PlayOneShot(successRespondSound);
+        PlayInputFeedback(successRespondSound, "successRespondSound");
     }
 
     private void FailResponse(turnManager.turns responseTurn, bool firstBeat)
